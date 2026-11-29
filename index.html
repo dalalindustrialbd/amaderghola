@@ -131,27 +131,31 @@ a{text-decoration:none;color:inherit}
 </div>
 <footer class="footer"><div class="container footer-inner"><div>📍 ঘোলা, বাংলাদেশ &nbsp;|&nbsp; ✉️ info@amaderghola.eu.org &nbsp;|&nbsp; 🌐 www.amaderghola.eu.org</div><div style="color:#fde047;font-weight:700">— সাথে থাকুন, গড়ুন উন্নত ঘোলা —</div></div></footer>
 <script>
-function updateClockAndDates(){
-const now=new Date();
-document.getElementById('live-clock').textContent=now.toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
-const engDate=now.toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-let hijriDate='';
-try{hijriDate=new Intl.DateTimeFormat('bn-BD-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(now)}catch(e){}
-const bnMonths=['বৈশাখ','জ্যৈষ্ঠ','আষাঢ়','শ্রাবণ','ভাদ্র','আশ্বিন','কার্তিক','অগ্রহায়ণ','পৌষ','মাঘ','ফাল্গুন','চৈত্র'];
-const bnDigits=['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
-const toBn=n=>n.toString().replace(/\d/g,d=>bnDigits[d]);
-let d=now.getDate(),m=now.getMonth()+1,y=now.getFullYear();
-let bnYear=(m<4||(m===4&&d<14))?y-594:y-593;
-const startDates=[[4,14],[5,15],[6,15],[7,16],[8,16],[9,16],[10,17],[11,16],[12,16],[1,15],[2,14],[3,15]];
-const monthDays=[31,31,31,31,31,30,30,30,30,30,29,30];
-let bnMonthIdx=0,bnDay=1;
-for(let i=0;i<12;i++){let[sm,sd]=startDates[i],[em,ed]=startDates[(i+1)%12];if((m===sm&&d>=sd)||(m===em&&d<ed)){bnMonthIdx=i;bnDay=(m===sm)?(d-sd+1):(monthDays[i]-ed+d+1);break}}
-const banglaDate=`${toBn(bnDay)} ${bnMonths[bnMonthIdx]} ${toBn(bnYear)} বঙ্গাব্দ`;
-document.getElementById('auto-dates').innerHTML=`📅 ${engDate} &nbsp;|&nbsp; 🇧🇩 ${banglaDate}`+(hijriDate?` &nbsp;|&nbsp; 🌙 ${hijriDate}`:'');
+function updateClockAndDates() {
+    const now = new Date();
+    document.getElementById('live-clock').textContent = now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    const engDate = now.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    let banglaDate = '';
+    let hijriDate = '';
+    try { banglaDate = new Intl.DateTimeFormat('bn-BD-u-ca-beng', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch(e) {}
+    try { hijriDate = new Intl.DateTimeFormat('bn-BD-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch(e) {}
+    document.getElementById('auto-dates').innerHTML = '📅 ' + engDate + (banglaDate ? ' &nbsp;|&nbsp; 🇧🇩 ' + banglaDate : '') + (hijriDate ? ' &nbsp;|&nbsp; 🌙 ' + hijriDate : '');
 }
-setInterval(updateClockAndDates,1000);updateClockAndDates();
-function showFile(input){if(input.files&&input.files[0]){if(input.files[0].size>10*1024*1024){alert("ফাইলের সাইজ ১০MB-এর বেশি হতে পারবে না!");input.value="";return}document.getElementById('file-label').textContent="✅ নির্বাচিত ফাইল: "+input.files[0].name}}
-function submitForm(e){e.preventDefault();alert("ধন্যবাদ! আপনার অভিযোগ ও প্রমাণ গোপনে অ্যাডমিনের কাছে পাঠানো হয়েছে।");e.target.reset();document.getElementById('file-label').textContent=""}
+setInterval(updateClockAndDates, 1000);
+updateClockAndDates();
+
+function showFile(input) {
+    if (input.files && input.files.length > 0) {
+        if (input.files.item(0).size > 10485760) { alert("ফাইলের সাইজ ১০MB-এর বেশি হতে পারবে না!"); input.value = ""; return; }
+        document.getElementById('file-label').textContent = "✅ নির্বাচিত ফাইল: " + input.files.item(0).name;
+    }
+}
+function submitForm(e) {
+    e.preventDefault();
+    alert("ধন্যবাদ! আপনার অভিযোগ ও প্রমাণ গোপনে অ্যাডমিনের কাছে পাঠানো হয়েছে।");
+    e.target.reset();
+    document.getElementById('file-label').textContent = "";
+}
 </script>
 </body>
 </html>
