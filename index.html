@@ -191,7 +191,7 @@ function submitForm(e) {
 }
 async function loadChitalmariTimes() {
     try {
-        const res = await fetch('https://aladhan.com');
+               const res = await fetch('https://aladhan.com');
         const json = await res.json();
         const t = json.data.timings;
         const to12 = (time24) => {
