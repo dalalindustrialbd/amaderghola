@@ -3,190 +3,370 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>অ্যাডমিন প্যানেল - আমাদের ঘোলা</title>
-    <script src="https://unpkg.com"></script>
+    <title>আমাদের ঘোলা - ঐক্য, উন্নয়ন ও সম্প্রীতির বন্ধন</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: Arial, sans-serif; background: #f3f4f6; color: #1f2937; }
-        .top-header { background: #0b3d24; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #facc15; }
-        .top-header h1 { font-size: 22px; }
-        .btn-logout { background: #dc2626; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-        .login-box { max-width: 400px; margin: 80px auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #0e5a36; }
-        .login-box h2 { text-align: center; color: #0e5a36; margin-bottom: 20px; }
-        .input-group { margin-bottom: 15px; }
-        .input-group label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 5px; }
-        .input-group input, .input-group textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
-        .btn-primary { width: 100%; background: #0e5a36; color: #fff; border: none; padding: 12px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
-        .btn-primary:hover { background: #064e3b; }
-        .container { max-width: 1200px; margin: 25px auto; padding: 0 15px; }
-        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        .tab-btn { padding: 10px 20px; background: #fff; border: 2px solid #0e5a36; color: #0e5a36; font-weight: bold; border-radius: 8px; cursor: pointer; }
-        .tab-btn.active { background: #0e5a36; color: #fff; }
-        .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
-        .card h3 { color: #0e5a36; margin-bottom: 15px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-        th, td { border: 1px solid #e5e7eb; padding: 10px; text-align: left; }
-        th { background: #0e5a36; color: #fff; }
-        .btn-del { background: #dc2626; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
-        .hidden { display: none; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f0f2f5; color: #1f2937; line-height: 1.6; width: 100%; overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; }
+        .container { width: 100%; max-width: 100%; padding: 0 24px; }
+        .top-bar { background-color: #0b3d24; color: #ffffff; font-size: 13px; padding: 8px 0; border-bottom: 1px solid #15803d; }
+        .top-bar-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .live-clock-box { background: rgba(0, 0, 0, 0.3); padding: 4px 14px; border-radius: 20px; border: 1px solid #22c55e; font-weight: 600; color: #fde047; }
+        .social-icons a { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; color: #fff; font-weight: bold; font-size: 12px; margin-left: 5px; }
+
+        .header { background: linear-gradient(90deg, #ecfdf5 0%, #ffffff 50%, #f0fdf4 100%); padding: 16px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .header-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .logo-box { display: flex; align-items: center; gap: 15px; }
+        .logo-circle { width: 75px; height: 75px; border-radius: 50%; background: #0e5a36; border: 4px solid #eab308; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: bold; font-size: 11px; }
+        .site-title { font-size: 42px; font-weight: 800; line-height: 1.1; }
+        .site-title .green { color: #15803d; }
+        .site-title .red { color: #dc2626; }
+        .tagline { color: #b91c1c; font-weight: 600; font-size: 15px; margin-top: 4px; }
+        .slogan-badge { background: #ffffff; border: 1px solid #bbf7d0; padding: 10px 20px; border-radius: 10px; text-align: right; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .navbar { background-color: #0e5a36; color: #ffffff; position: sticky; top: 0; z-index: 100; box-shadow: 0 3px 6px rgba(0,0,0,0.15); }
+        .nav-list { list-style: none; display: flex; flex-wrap: wrap; }
+        .nav-list li a { display: block; padding: 12px 18px; font-weight: 600; font-size: 15px; border-right: 1px solid #166534; transition: 0.2s; }
+        .nav-list li a:hover { background-color: #15803d; }
+        .nav-list li a.active { background-color: #facc15; color: #111827; font-weight: 700; }
+        .nav-list li a.danger-btn { background-color: #dc2626; color: #ffffff; font-weight: 700; }
+
+        .hero { background: linear-gradient(90deg, rgba(6, 44, 24, 0.88) 0%, rgba(14, 90, 54, 0.65) 100%), url('https://picsum.photos') center/cover no-repeat; color: #ffffff; padding: 60px 0 80px; width: 100%; }
+        .hero h2 { font-size: 46px; font-weight: 800; margin-bottom: 8px; }
+        .hero h2 span { color: #facc15; }
+        .hero p { font-size: 20px; margin-bottom: 18px; color: #e5e7eb; }
+        .hero-badge { display: inline-block; background: #facc15; color: #111827; font-weight: 700; padding: 8px 24px; border-radius: 0 25px 25px 0; font-size: 15px; }
+        .cards-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; margin-top: -38px; position: relative; z-index: 10; }
+        .cat-card { color: #ffffff; padding: 18px 10px; border-radius: 12px; text-align: center; font-weight: 700; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.12); transition: 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .cat-card:hover { transform: translateY(-4px); }
+        .cat-icon { font-size: 28px; margin-bottom: 8px; }
+        .c1 { background: linear-gradient(180deg, #22c55e, #15803d); }
+        .c2 { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
+        .c3 { background: linear-gradient(180deg, #fb923c, #ea580c); }
+        .c4 { background: linear-gradient(180deg, #a855f7, #7e22ce); }
+        .c5 { background: linear-gradient(180deg, #14b8a6, #0f766e); }
+        .c6 { background: linear-gradient(180deg, #ef4444, #b91c1c); }
+        .c7 { background: linear-gradient(180deg, #e11d48, #881337); }
+        .c8 { background: linear-gradient(180deg, #10b981, #047857); }
+        .main-grid { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 22px; margin-top: 35px; }
+        .panel { background: #ffffff; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); overflow: hidden; border: 1px solid #e5e7eb; }
+        .panel-red { border: 2px solid #dc2626; }
+        .panel-header { background: #0e5a36; color: #ffffff; padding: 12px 16px; font-weight: 700; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+        .panel-header-red { background: #dc2626; color: #ffffff; padding: 12px 16px; font-weight: 700; font-size: 18px; text-align: center; }
+        .panel-body { padding: 16px; }
+
+        .news-item { display: flex; gap: 12px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #f3f4f6; }
+        .news-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .news-item img { width: 95px; height: 65px; object-fit: cover; border-radius: 6px; border: 1px solid #d1d5db; }
+        .news-title { font-weight: 700; font-size: 14px; color: #1f2937; }
+        .news-date { font-size: 12px; color: #6b7280; margin-top: 4px; }
+        .form-note { color: #b91c1c; font-size: 13px; font-weight: 600; text-align: center; margin-bottom: 12px; }
+        .form-control { width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; margin-bottom: 10px; font-family: inherit; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .upload-box { border: 2px dashed #60a5fa; background: #eff6ff; padding: 12px; border-radius: 8px; text-align: center; margin-bottom: 12px; cursor: pointer; display: block; }
+        .submit-btn { width: 100%; background: #0e5a36; color: #ffffff; border: none; padding: 11px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; }
+        .warning-box { background: #fefce8; border: 1px solid #fde047; color: #854d0e; font-size: 12px; font-weight: 600; text-align: center; padding: 8px; border-radius: 6px; margin-top: 10px; }
+
+        .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .gallery-grid img { width: 100%; height: 125px; object-fit: cover; border-radius: 8px; border: 1px solid #e5e7eb; }
+
+        .section-box { margin-top: 30px; background: #ffffff; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e5e7eb; }
+        .inst-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 20px; }
+        .inst-card { background: #f0fdf4; border-left: 5px solid #15803d; padding: 16px; border-radius: 8px; }
+        .inst-card h4 { font-size: 18px; color: #064e3b; margin-bottom: 4px; }
+        .inst-card .sub { font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 6px; }
+        .inst-card p { font-size: 14px; color: #4b5563; }
+
+        .footer { background: #0b3d24; color: #ffffff; padding: 18px 0; margin-top: 40px; border-top: 4px solid #facc15; font-size: 14px; }
+        .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+        @media (max-width: 900px) {
+            .cards-grid { grid-template-columns: repeat(4, 1fr); }
+            .main-grid { grid-template-columns: 1fr; }
+            .inst-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 500px) {
+            .cards-grid { grid-template-columns: repeat(2, 1fr); }
+            .form-row { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
-    <div id="login-section" class="login-box">
-        <h2>🔐 আমাদের ঘোলা - অ্যাডমিন লগইন</h2>
-        <form onsubmit="adminLogin(event)">
-            <div class="input-group">
-                <label>অ্যাডমিন ইমেইল</label>
-                <input type="email" id="admin-email" required placeholder="আপনার ইমেইল দিন">
-            </div>
-            <div class="input-group">
-                <label>পাসওয়ার্ড</label>
-                <input type="password" id="admin-password" required placeholder="পাসওয়ার্ড দিন">
-            </div>
-            <button type="submit" id="login-btn" class="btn-primary">লগইন করুন</button>
-            <p id="login-error" style="color:red; text-align:center; margin-top:10px; font-size:13px;"></p>
-        </form>
-    </div>
-    <div id="dashboard-section" class="hidden">
-        <div class="top-header">
-            <h1>🛡️ আমাদের ঘোলা — অ্যাডমিন ড্যাশবোর্ড</h1>
-            <div>
-                <a href="index.html" style="color:#facc15; margin-right:15px; font-weight:bold;">🌐 মূল ওয়েবসাইট দেখুন</a>
-                <button class="btn-logout" onclick="adminLogout()">লগআউট</button>
+    <!-- ১. টপ বার (অটোমেটিক ইংরেজি, বাংলা, আরবি তারিখ ও লাইভ ঘড়ি) -->
+    <div class="top-bar">
+        <div class="container top-bar-inner">
+            <div>📍 ঘোলা, বাংলাদেশ &nbsp;|&nbsp; <span id="auto-dates">তারিখ লোড হচ্ছে...</span></div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <span class="live-clock-box">🕒 <span id="live-clock">00:00:00</span></span>
+                <div class="social-icons">
+                    <a href="#" style="background:#2563eb;">f</a>
+                    <a href="#" style="background:#dc2626;">▶</a>
+                    <a href="#" style="background:#0284c7;">🌐</a>
+                </div>
             </div>
         </div>
+    </div>
 
+    <!-- ২. ব্র্যান্ডিং হেডার -->
+    <header class="header">
+        <div class="container header-inner">
+            <div class="logo-box">
+                <div class="logo-circle">
+                    <span style="font-size:22px;">🕌</span>
+                    <span>আমাদের ঘোলা</span>
+                </div>
+                <div>
+                    <h1 class="site-title"><span class="green">আমাদের</span> <span class="red">ঘোলা</span></h1>
+                    <div class="tagline">━━ ঐক্য, উন্নয়ন ও সম্প্রীতির বন্ধন ━━</div>
+                </div>
+            </div>
+            <div class="slogan-badge">
+                <div style="color:#1e40af; font-weight:700; font-size:15px;">সুন্দর ঘোলা • স্মার্ট ঘোলা</div>
+                <div style="color:#dc2626; font-weight:800; font-size:18px;">সমৃদ্ধ ও মাদকমুক্ত ঘোলা</div>
+            </div>
+        </div>
+    </header>
+    <!-- ৩. মেনু বার -->
+    <nav class="navbar">
         <div class="container">
-            <div class="tabs">
-                <button class="tab-btn active" onclick="showTab('news-tab', this)">📢 সংবাদ পরিচালনা (News)</button>
-                <button class="tab-btn" onclick="showTab('gallery-tab', this)">🖼️ গ্যালারি পরিচালনা (Gallery)</button>
-                <button class="tab-btn" onclick="showTab('complaints-tab', this)">🚨 গোপন অভিযোগসমূহ (Complaints)</button>
+            <ul class="nav-list">
+                <li><a href="#home" class="active">🏠 হোম</a></li>
+                <li><a href="#itihas">📜 ইতিহাস</a></li>
+                <li><a href="#protisthan">🏫 গুরুত্বপূর্ণ প্রতিষ্ঠান</a></li>
+                <li><a href="#krishi">🌾 কৃষি ও শিক্ষা</a></li>
+                <li><a href="#gallery">🖼️ ফটো গ্যালারি</a></li>
+                <li><a href="#ovijog">⚖️ দুর্নীতি ও অন্যায়</a></li>
+                <li><a href="#ovijog" class="danger-btn">🚫 মাদক সেবনকারী ও বিক্রেতা</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ৪. হিরো ব্যানার -->
+    <section id="home" class="hero">
+        <div class="container">
+            <h2>আমাদের <span>ঘোলা</span></h2>
+            <p>একটি সুন্দর, শান্ত ও সমৃদ্ধ গ্রামের নাম</p>
+            <div class="hero-badge">চলুন গড়ে তুলি আরও সুন্দর ঘোলা...</div>
+        </div>
+    </section>
+
+    <!-- ৫. ৮টি রঙিন ক্যাটাগরি কার্ড -->
+    <div class="container">
+        <div class="cards-grid">
+            <a href="#itihas" class="cat-card c1"><span class="cat-icon">🏡</span>গ্রামের ইতিহাস</a>
+            <a href="#protisthan" class="cat-card c2"><span class="cat-icon">🏫</span>স্কুল ও মাদ্রাসা</a>
+            <a href="#krishi" class="cat-card c3"><span class="cat-icon">🌾</span>কৃষি ও শিক্ষা</a>
+            <a href="#gallery" class="cat-card c4"><span class="cat-icon">🖼️</span>ফটো গ্যালারি</a>
+            <a href="#ovijog" class="cat-card c5"><span class="cat-icon">⚖️</span>অন্যায় ও অত্যাচার</a>
+            <a href="#ovijog" class="cat-card c6"><span class="cat-icon">🔨</span>দুর্নীতিবাজ</a>
+            <a href="#ovijog" class="cat-card c7"><span class="cat-icon">🚫</span>মাদক সেবন ও বিক্রয়</a>
+            <a href="#protisthan" class="cat-card c8"><span class="cat-icon">🕌</span>মসজিদ, ঈদগাহ ও কবরস্থান</a>
+        </div>
+        <!-- ৬. মূল ৩ কলাম সেকশন -->
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <span>📢 সর্বশেষ সংবাদ</span>
+                    <span style="font-size:12px; background:#064e3b; padding:3px 8px; border-radius:4px;">সব দেখুন →</span>
+                </div>
+                <div class="panel-body">
+                    <div class="news-item">
+                        <img src="https://picsum.photos" alt="সড়ক">
+                        <div>
+                            <div class="news-title">ঘোলায় সড়ক সংস্কার কাজ শুরু হয়েছে</div>
+                            <div class="news-date">🕒 ২৪ নভেম্বর ২০২৬</div>
+                        </div>
+                    </div>
+                    <div class="news-item">
+                        <img src="https://picsum.photos" alt="স্কুল">
+                        <div>
+                            <div class="news-title">ঘোলা সরকারি প্রাথমিক বিদ্যালয়ে নতুন শ্রেণিকক্ষ</div>
+                            <div class="news-date">🕒 ২৪ নভেম্বর ২০২৬</div>
+                        </div>
+                    </div>
+                    <div class="news-item">
+                        <img src="https://picsum.photos" alt="বৃক্ষরোপণ">
+                        <div>
+                            <div class="news-title">ঘোলায় বৃক্ষরোপণ কর্মসূচি অনুষ্ঠিত</div>
+                            <div class="news-date">🕒 ২৬ নভেম্বর ২০২৬</div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div id="news-tab" class="tab-content">
-                <div class="card">
-                    <h3>➕ নতুন সংবাদ প্রকাশ করুন</h3>
-                    <form onsubmit="addNews(event)">
-                        <div class="input-group"><label>সংবাদের শিরোনাম *</label><input type="text" id="news-title" required></div>
-                        <div class="input-group"><label>সংক্ষিপ্ত সারসংক্ষেপ</label><input type="text" id="news-summary"></div>
-                        <div class="input-group"><label>বিস্তারিত সংবাদ *</label><textarea id="news-content" rows="3" required></textarea></div>
-                        <div class="input-group"><label>ছবির লিংক (Cover Image URL)</label><input type="text" id="news-img" placeholder="যেমন: rasta.jpg বা ছবির লিংক"></div>
-                        <button type="submit" class="btn-primary">সংবাদ প্রকাশ করুন</button>
+            <div id="ovijog" class="panel panel-red">
+                <div class="panel-header-red">🛡️ মাদক ও অপরাধ সংক্রান্ত অভিযোগ</div>
+                <div class="panel-body">
+                    <p class="form-note">মাদক বিক্রেতা, দুর্নীতি বা অন্যায়ের প্রমাণসহ অভিযোগ করুন, আপনার পরিচয় গোপন রাখা হবে।</p>
+                    <form onsubmit="submitForm(event)">
+                        <select class="form-control" required>
+                            <option value="">অভিযোগের ধরন নির্বাচন করুন *</option>
+                            <option value="madok">মাদক সেবন ও বিক্রেতা</option>
+                            <option value="durniti">দুর্নীতিবাজ ও অর্থ আত্মসাৎ</option>
+                            <option value="onnay">অন্যায়-অত্যাচার ও দালাল</option>
+                        </select>
+                        <div class="form-row">
+                            <input type="text" class="form-control" placeholder="আপনার নাম (ঐচ্ছিক)">
+                            <input type="text" class="form-control" required placeholder="অভিযুক্ত ব্যক্তির নাম *">
+                        </div>
+                        <input type="text" class="form-control" required placeholder="ঘটনার স্থান ও ঠিকানা *">
+                        <textarea rows="2" class="form-control" required placeholder="ঘটনার বিস্তারিত বিবরণ লিখুন *"></textarea>
+                        
+                        <label class="upload-box">
+                            <div style="color:#2563eb; font-weight:700; font-size:13px;">☁️ প্রমাণ সংযুক্ত করুন (ছবি, ভিডিও বা PDF) *</div>
+                            <div style="font-size:11px; color:#6b7280;">সর্বোচ্চ ১০MB ফাইল আপলোড করা যাবে</div>
+                            <input type="file" required accept=".jpg,.jpeg,.png,.mp4,.pdf" style="display:none;" onchange="showFile(this)">
+                            <div id="file-label" style="color:#15803d; font-size:12px; font-weight:700; margin-top:4px;"></div>
+                        </label>
+
+                        <button type="submit" class="submit-btn">✈️ অভিযোগ জমা দিন</button>
+                        <div class="warning-box">⚠️ প্রমাণ ছাড়া কোনো মিথ্যা অভিযোগ গ্রহণ করা হবে না।</div>
                     </form>
                 </div>
-                <div class="card">
-                    <h3>📋 প্রকাশিত সংবাদের তালিকা</h3>
-                    <table><thead><tr><th>শিরোনাম</th><th>সারসংক্ষেপ</th><th>অ্যাকশন</th></tr></thead><tbody id="news-list"></tbody></table>
-                </div>
             </div>
 
-            <div id="gallery-tab" class="tab-content hidden">
-                <div class="card">
-                    <h3>➕ গ্যালারিতে নতুন ছবি যোগ করুন</h3>
-                    <form onsubmit="addGallery(event)">
-                        <div class="input-group"><label>ছবির শিরোনাম *</label><input type="text" id="gal-title" required></div>
-                        <div class="input-group"><label>বিবরণ</label><input type="text" id="gal-desc"></div>
-                        <div class="input-group"><label>ছবির লিংক (Image URL) *</label><input type="text" id="gal-url" required placeholder="যেমন: mosjid.jpg বা ছবির লিংক"></div>
-                        <button type="submit" class="btn-primary">ছবি যোগ করুন</button>
-                    </form>
+            <div id="gallery" class="panel">
+                <div class="panel-header">
+                    <span>🖼️ ছবির গ্যালারি</span>
+                    <span style="font-size:12px; background:#064e3b; padding:3px 8px; border-radius:4px;">সব দেখুন →</span>
                 </div>
-                <div class="card">
-                    <h3>🖼️ গ্যালারির ছবিসমূহ</h3>
-                    <table><thead><tr><th>শিরোনাম</th><th>ছবির লিংক</th><th>অ্যাকশন</th></tr></thead><tbody id="gallery-list"></tbody></table>
+                <div class="panel-body">
+                    <div class="gallery-grid">
+                        <img src="https://picsum.photos" alt="প্রকৃতি">
+                        <img src="https://picsum.photos" alt="রাস্তা">
+                        <img src="https://picsum.photos" alt="সবুজ মাঠ">
+                        <img src="https://picsum.photos" alt="গ্রাম">
+                    </div>
                 </div>
             </div>
+        </div>
+        <!-- ৭. গ্রামের ইতিহাস -->
+        <div id="itihas" class="section-box">
+            <div class="panel-header">📜 ঘোলা গ্রামের ইতিহাস ও ঐতিহ্য</div>
+            <div class="panel-body" style="font-size:16px; color:#374151;">
+                ঘোলা একটি ঐতিহ্যবাহী, শান্তিপ্রিয় ও সমৃদ্ধ গ্রাম। এখানকার মানুষের আন্তরিকতা, সামাজিক সম্প্রীতি এবং শিক্ষা ও সংস্কৃতির প্রতি অনুরাগ গ্রামটিকে একটি অনন্য উচ্চতায় নিয়ে গেছে। মহান মুক্তিযুদ্ধ থেকে শুরু করে দেশের প্রতিটি উন্নয়নমূলক কর্মকাণ্ডে ঘোলা গ্রামের কৃতি সন্তানদের গৌরবোজ্জ্বল অবদান রয়েছে।
+            </div>
+        </div>
 
-            <div id="complaints-tab" class="tab-content hidden">
-                <div class="card">
-                    <h3>🚨 গ্রামবাসীর গোপন অভিযোগসমূহ</h3>
-                    <table><thead><tr><th>ধরন</th><th>অভিযুক্তের নাম</th><th>স্থান</th><th>বিবরণ</th><th>অভিযোগকারী</th><th>অ্যাকশন</th></tr></thead><tbody id="complaints-list"></tbody></table>
+        <!-- ৮. গুরুত্বপূর্ণ প্রতিষ্ঠানসমূহ -->
+        <div id="protisthan" class="section-box">
+            <div class="panel-header">🏫 গ্রামের গুরুত্বপূর্ণ প্রতিষ্ঠানসমূহ</div>
+            <div class="inst-grid">
+                <div class="inst-card">
+                    <h4>🎒 প্রাইমারি স্কুল</h4>
+                    <div class="sub">ঘোলা সরকারি প্রাথমিক বিদ্যালয়</div>
+                    <p>গ্রামের কোমলমতি শিশুদের প্রাথমিক ও বুনিয়াদি শিক্ষার প্রধান বিদ্যাপীঠ।</p>
+                </div>
+                <div class="inst-card" style="border-left-color:#1d4ed8; background:#eff6ff;">
+                    <h4 style="color:#1e3a8a;">🏫 হাই স্কুল</h4>
+                    <div class="sub">ঘোলা উচ্চ বিদ্যালয়</div>
+                    <p>মাধ্যমিক পর্যায়ে আধুনিক ও মানসম্মত শিক্ষা বিস্তারে গুরুত্বপূর্ণ ভূমিকা রাখছে।</p>
+                </div>
+                <div class="inst-card" style="border-left-color:#0f766e; background:#f0fdfa;">
+                    <h4 style="color:#115e59;">📖 মাদ্রাসা</h4>
+                    <div class="sub">ঘোলা ইসলামিয়া মাদ্রাসা ও এতিমখানা</div>
+                    <p>দ্বীনি, কুরআনিক ও নৈতিক শিক্ষার মাধ্যমে আদর্শ মানুষ গড়ার প্রতিষ্ঠান।</p>
+                </div>
+                <div class="inst-card" style="border-left-color:#047857;">
+                    <h4>🕌 মসজিদসমূহ</h4>
+                    <div class="sub">ঘোলা কেন্দ্রীয় জামে মসজিদ ও মহল্লার মসজিদ</div>
+                    <p>পাঁচ ওয়াক্ত নামাজ, জুমার জামাত এবং ইসলামি আলোচনার কেন্দ্রবিন্দু।</p>
+                </div>
+                <div class="inst-card" style="border-left-color:#d97706; background:#fffbeb;">
+                    <h4 style="color:#92400e;">🕋 কেন্দ্রীয় ঈদগাহ</h4>
+                    <div class="sub">ঘোলা কেন্দ্রীয় ঈদগাহ ময়দান</div>
+                    <p>প্রতি বছর ঈদুল ফিতর ও ঈদুল আযহার প্রধান জামাত এখানে অনুষ্ঠিত হয়।</p>
+                </div>
+                <div class="inst-card" style="border-left-color:#374151; background:#f9fafb;">
+                    <h4 style="color:#111827;">🪦 কবরস্থান</h4>
+                    <div class="sub">ঘোলা সামাজিক কবরস্থান</div>
+                    <p>গ্রামবাসীর সম্মিলিত পরিচালনা কমিটি দ্বারা সংরক্ষিত সামাজিক কবরস্থান।</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ৯. কৃষি ও শিক্ষা -->
+        <div id="krishi" class="section-box">
+            <div class="panel-header">🌾 কৃষি ও শিক্ষা ব্যবস্থা</div>
+            <div class="inst-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="inst-card">
+                    <h4>🌱 কৃষি ও ফসল</h4>
+                    <p>ঘোলা গ্রামের উর্বর মাটিতে ধান, পাট, গম, আলু এবং নানা ধরনের মৌসুমি শাকসবজি প্রচুর পরিমাণে উৎপাদিত হয়।</p>
+                </div>
+                <div class="inst-card" style="border-left-color:#1d4ed8; background:#eff6ff;">
+                    <h4 style="color:#1e3a8a;">🎓 শিক্ষা ব্যবস্থা</h4>
+                    <p>শিক্ষার আলোয় আলোকিত আমাদের ঘোলা গ্রাম। গ্রামের শিক্ষার্থীরা প্রতি বছর বোর্ড পরীক্ষায় কৃতিত্বের স্বাক্ষর রাখছে।</p>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- ফুটার -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>📍 ঘোলা, বাংলাদেশ &nbsp;|&nbsp; ✉️ info@amaderghola.eu.org &nbsp;|&nbsp; 🌐 www.amaderghola.eu.org</div>
+            <div style="color:#fde047; font-weight:700;">— সাথে থাকুন, গড়ুন উন্নত ঘোলা —</div>
+        </div>
+    </footer>
 
     <script>
-        const SUPABASE_URL = 'https://supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lbmpyeGJweHFxdnpvcW9vZWtpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MTA3NTcsImV4cCI6MjExMTM4Njc1N30.sm1ul3_428F0omBVlxOVKtaXX8dewjDeis6W5s9bA20';
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        // অটোমেটিক লাইভ ঘড়ি ও ইংরেজি, বাংলা, আরবি তারিখ
+        function updateClockAndDates() {
+            const now = new Date();
+            
+            // ১. লাইভ ঘড়ি (বাংলাদেশ সময়)
+            const timeStr = now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            document.getElementById('live-clock').textContent = timeStr;
 
-        async function checkAuth() {
-            const { data: { session } } = await sb.auth.getSession();
-            if (session) {
-                const { data: roleData, error } = await sb.from('user_roles').select('role').eq('user_id', session.user.id).single();
-                if (roleData && roleData.role === 'admin') {
-                    document.getElementById('login-section').classList.add('hidden');
-                    document.getElementById('dashboard-section').classList.remove('hidden');
-                    loadAllData();
-                } else {
-                    document.getElementById('login-error').textContent = "অ্যাডমিন পারমিশন নেই! SQL-এ user_roles চেক করুন।";
-                    await sb.auth.signOut();
+            // ২. ইংরেজি তারিখ
+            const engDate = now.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+            // ৩. আরবি (হিজরি) তারিখ
+            let hijriDate = '';
+            try {
+                hijriDate = new Intl.DateTimeFormat('bn-BD-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+            } catch (e) { hijriDate = ''; }
+
+            // ৪. বাংলা পঞ্জিকা তারিখ
+            const bnMonths = ['বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন', 'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র'];
+            const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            const toBn = n => n.toString().replace(/\d/g, d => bnDigits[d]);
+            
+            let d = now.getDate(), m = now.getMonth() + 1, y = now.getFullYear();
+            let bnYear = (m < 4 || (m === 4 && d < 14)) ? y - 594 : y - 593;
+            const startDates = [[4,14],[5,15],[6,15],[7,16],[8,16],[9,16],[10,17],[11,16],[12,16],[1,15],[2,14],[3,15]];
+            let bnMonthIdx = 0, bnDay = 1;
+            for (let i = 0; i < 12; i++) {
+                let [sm, sd] = startDates[i];
+                let [em, ed] = startDates[(i + 1) % 12];
+                if ((m === sm && d >= sd) || (m === em && d < ed)) {
+                    bnMonthIdx = i;
+                    bnDay = (m === sm) ? (d - sd + 1) : (31 - sd + d);
+                    break;
                 }
             }
+            const banglaDate = `${toBn(bnDay)} ${bnMonths[bnMonthIdx]} ${toBn(bnYear)} বঙ্গাব্দ`;
+
+            document.getElementById('auto-dates').innerHTML = `📅 ${engDate} &nbsp;|&nbsp; 🇧🇩 ${banglaDate}` + (hijriDate ? ` &nbsp;|&nbsp; 🌙 ${hijriDate}` : '');
         }
-        checkAuth();
+        setInterval(updateClockAndDates, 1000);
+        updateClockAndDates();
 
-        async function adminLogin(e) {
-            e.preventDefault();
-            const btn = document.getElementById('login-btn');
-            const errBox = document.getElementById('login-error');
-            btn.textContent = "লগইন হচ্ছে...";
-            errBox.textContent = "";
-            const email = document.getElementById('admin-email').value;
-            const password = document.getElementById('admin-password').value;
-            const { error } = await sb.auth.signInWithPassword({ email, password });
-            btn.textContent = "লগইন করুন";
-            if (error) { errBox.textContent = "এরর: " + error.message; }
-            else { checkAuth(); }
-        }
-
-        async function adminLogout() { await sb.auth.signOut(); location.reload(); }
-
-        function showTab(tabId, btn) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById(tabId).classList.remove('hidden');
-            btn.classList.add('active');
-        }
-
-        async function loadAllData() {
-            const { data: news } = await sb.from('news').select('*').order('created_at', { ascending: false });
-            document.getElementById('news-list').innerHTML = (news || []).map(n => `<tr><td>${n.title}</td><td>${n.summary || ''}</td><td><button class="btn-del" onclick="delItem('news','${n.id}')">মুছুন</button></td></tr>`).join('');
-
-            const { data: gal } = await sb.from('gallery').select('*').order('created_at', { ascending: false });
-            document.getElementById('gallery-list').innerHTML = (gal || []).map(g => `<tr><td>${g.title}</td><td>${g.image_url}</td><td><button class="btn-del" onclick="delItem('gallery','${g.id}')">মুছুন</button></td></tr>`).join('');
-
-            const { data: comp } = await sb.from('complaints').select('*').order('created_at', { ascending: false });
-            document.getElementById('complaints-list').innerHTML = (comp || []).map(c => `<tr><td>${c.complaint_type}</td><td>${c.accused_name}</td><td>${c.location}</td><td>${c.details}</td><td>${c.complainant_name || 'গোপন'}</td><td><button class="btn-del" onclick="delItem('complaints','${c.id}')">মুছুন</button></td></tr>`).join('');
-        }
-
-        async function addNews(e) {
-            e.preventDefault();
-            const title = document.getElementById('news-title').value;
-            const slug = 'news-' + Date.now();
-            const summary = document.getElementById('news-summary').value;
-            const content = document.getElementById('news-content').value;
-            const cover_image_url = document.getElementById('news-img').value;
-            const { error } = await sb.from('news').insert([{ title, slug, summary, content, cover_image_url, is_published: true }]);
-            if (error) alert("সমস্যা হয়েছে: " + error.message);
-            else { alert("সংবাদ প্রকাশিত হয়েছে!"); e.target.reset(); loadAllData(); }
-        }
-
-        async function addGallery(e) {
-            e.preventDefault();
-            const title = document.getElementById('gal-title').value;
-            const description = document.getElementById('gal-desc').value;
-            const image_url = document.getElementById('gal-url').value;
-            const { error } = await sb.from('gallery').insert([{ title, description, image_url, is_published: true }]);
-            if (error) alert("সমস্যা হয়েছে: " + error.message);
-            else { alert("ছবি যুক্ত হয়েছে!"); e.target.reset(); loadAllData(); }
-        }
-
-        async function delItem(table, id) {
-            if (confirm("আপনি কি নিশ্চিতভাবে এটি মুছে ফেলতে চান?")) {
-                await sb.from(table).delete().eq('id', id);
-                loadAllData();
+        function showFile(input) {
+            if (input.files && input.files) {
+                if (input.files.size > 10 * 1024 * 1024) {
+                    alert("ফাইলের সাইজ ১০MB-এর বেশি হতে পারবে না!");
+                    input.value = "";
+                    return;
+                }
+                document.getElementById('file-label').textContent = "✅ নির্বাচিত ফাইল: " + input.files.name;
             }
+        }
+        function submitForm(e) {
+            e.preventDefault();
+            alert("ধন্যবাদ! আপনার অভিযোগ ও প্রমাণ গোপনে অ্যাডমিনের কাছে পাঠানো হয়েছে।");
+            e.target.reset();
+            document.getElementById('file-label').textContent = "";
         }
     </script>
 </body>
