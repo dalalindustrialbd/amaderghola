@@ -143,7 +143,7 @@ const toBn=n=>n.toString().replace(/\d/g,d=>bnDigits[d]);
 let d=now.getDate(),m=now.getMonth()+1,y=now.getFullYear();
 let bnYear=(m<4||(m===4&&d<14))?y-594:y-593;
 const startDates=[[4,14],[5,15],[6,15],[7,16],[8,16],[9,16],[10,17],[11,16],[12,16],[1,15],[2,14],[3,15]];
-const monthDays=[31,31,31,31,31,31,30,30,30,30,29,30];
+const monthDays=[31,31,31,31,31,30,30,30,30,30,29,30];
 let bnMonthIdx=0,bnDay=1;
 for(let i=0;i<12;i++){let[sm,sd]=startDates[i],[em,ed]=startDates[(i+1)%12];if((m===sm&&d>=sd)||(m===em&&d<ed)){bnMonthIdx=i;bnDay=(m===sm)?(d-sd+1):(monthDays[i]-ed+d+1);break}}
 const banglaDate=`${toBn(bnDay)} ${bnMonths[bnMonthIdx]} ${toBn(bnYear)} বঙ্গাব্দ`;
