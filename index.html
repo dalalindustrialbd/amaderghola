@@ -132,11 +132,10 @@ a{text-decoration:none;color:inherit}
 <footer class="footer"><div class="container footer-inner"><div>📍 ঘোলা, বাংলাদেশ &nbsp;|&nbsp; ✉️ info@amaderghola.eu.org &nbsp;|&nbsp; 🌐 www.amaderghola.eu.org</div><div style="color:#fde047;font-weight:700">— সাথে থাকুন, গড়ুন উন্নত ঘোলা —</div></div></footer>
 <script>
 function updateClockAndDates() {
-    const now = new Date();
-    document.getElementById('live-clock').textContent = now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-    
+        const now = new Date();
+    const clockEl = document.getElementById('live-clock');
+    if (clockEl) clockEl.textContent = now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
     const engDate = now.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' খ্রিস্টাব্দ';
-
     const bnMonths = ['বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন', 'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র'];
     const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
     const toBn = n => n.toString().replace(/\d/g, d => bnDigits[d]);
