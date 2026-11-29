@@ -134,12 +134,40 @@ a{text-decoration:none;color:inherit}
 function updateClockAndDates() {
     const now = new Date();
     document.getElementById('live-clock').textContent = now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-    const engDate = now.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    let banglaDate = '';
+    
+    const engDate = now.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' খ্রিস্টাব্দ';
+
+    const bnMonths = ['বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন', 'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র'];
+    const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    const toBn = n => n.toString().replace(/\d/g, d => bnDigits[d]);
+    
+    const d = now.getDate(), m = now.getMonth() + 1, y = now.getFullYear();
+    const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+    const bnYear = (m < 4 || (m === 4 && d < 14)) ? y - 594 : y - 593;
+    const startM = "4,5,6,7,8,9,10,11,12,1,2,3".split(",").map(Number);
+    const startD = "14,15,15,16,16,16,17,16,16,15,14,15".split(",").map(Number);
+    const mDays = "31,31,31,31,31,31,30,30,30,30,29,30".split(",").map(Number);
+    if (isLeap) mDays.splice(10, 1, 30);
+    
+    let idx = 0, day = 1;
+    for (let i = 0; i < 12; i++) {
+        let sm = startM.at(i), sd = startD.at(i);
+        let em = startM.at((i + 1) % 12), ed = startD.at((i + 1) % 12);
+        if ((m === sm && d >= sd) || (m === em && d < ed)) {
+            idx = i;
+            day = (m === sm) ? (d - sd + 1) : (mDays.at(i) - ed + d + 1);
+            break;
+        }
+    }
+    const banglaDate = toBn(day) + ' ' + bnMonths.at(idx) + ' ' + toBn(bnYear) + ' বঙ্গাব্দ';
+
     let hijriDate = '';
-    try { banglaDate = new Intl.DateTimeFormat('bn-BD-u-ca-beng', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch(e) {}
-    try { hijriDate = new Intl.DateTimeFormat('bn-BD-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch(e) {}
-    document.getElementById('auto-dates').innerHTML = '📅 ' + engDate + (banglaDate ? ' &nbsp;|&nbsp; 🇧🇩 ' + banglaDate : '') + (hijriDate ? ' &nbsp;|&nbsp; 🌙 ' + hijriDate : '');
+    try {
+        let rawH = new Intl.DateTimeFormat('bn-BD-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+        hijriDate = rawH.replace('যুগ', '').trim() + ' হিজরি';
+    } catch(e) {}
+
+    document.getElementById('auto-dates').innerHTML = '📅 ' + engDate + ' &nbsp;|&nbsp; 🇧🇩 ' + banglaDate + (hijriDate ? ' &nbsp;|&nbsp; 🌙 ' + hijriDate : '');
 }
 setInterval(updateClockAndDates, 1000);
 updateClockAndDates();
