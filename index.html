@@ -189,33 +189,54 @@ function submitForm(e) {
     e.target.reset();
     document.getElementById('file-label').textContent = "";
 }
-async function loadChitalmariTimes() {
-    try {
-               const res = await fetch('https://aladhan.com');
-        const json = await res.json();
-        const t = json.data.timings;
-        const to12 = (time24) => {
-            let [h, m] = time24.split(':').map(Number);
-            const ampm = h >= 12 ? 'PM' : 'AM';
-            h = h % 12 || 12;
-            const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
-            const conv = n => n.toString().padStart(2, '0').replace(/\d/g, d => bnD[d]);
-            return conv(h) + ':' + conv(m) + ' ' + ampm;
-        };
-        document.getElementById('sun-times').innerHTML = `🌅 সূর্যোদয়: ${to12(t.Sunrise)} &nbsp;|&nbsp; 🌇 সূর্যাস্ত: ${to12(t.Sunset)}`;
-        document.getElementById('prayer-times').innerHTML = `
-            <span style="background:#065f46;padding:4px 9px;border-radius:5px;border:1px solid #34d399">🌙 সেহরি শেষ: ${to12(t.Imsak)}</span>
-            <span style="background:#065f46;padding:4px 9px;border-radius:5px">ফজর: ${to12(t.Fajr)}</span>
-            <span style="background:#065f46;padding:4px 9px;border-radius:5px">যোহর: ${to12(t.Dhuhr)}</span>
-            <span style="background:#065f46;padding:4px 9px;border-radius:5px">আসর: ${to12(t.Asr)}</span>
-            <span style="background:#b91c1c;padding:4px 9px;border-radius:5px;border:1px solid #fca5a5">🌇 মাগরিব / ইফতার: ${to12(t.Maghrib)}</span>
-            <span style="background:#065f46;padding:4px 9px;border-radius:5px">এশা: ${to12(t.Isha)}</span>
-        `;
-    } catch (e) {
-        document.getElementById('sun-times').textContent = "🌅 সূর্যোদয় ও সূর্যাস্ত (চিতলমারী, বাগেরহাট)";
-    }
+function loadChitalmariTimes() {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((now - start) / 86400000);
+    const lat = 22.7875 * Math.PI / 180;
+    const lng = 89.8736;
+    const decl = 23.44 * Math.PI / 180 * Math.sin((2 * Math.PI / 365) * (dayOfYear - 81));
+    const eqTime = 9.87 * Math.sin(2 * (2 * Math.PI / 365) * (dayOfYear - 81)) - 7.53 * Math.cos((2 * Math.PI / 365) * (dayOfYear - 81)) - 1.5 * Math.sin((2 * Math.PI / 365) * (dayOfYear - 81));
+    const solarNoon = 12 + (90 - lng) / 15 - eqTime / 60;
+    
+    const hourAngle = (angle) => {
+        const rad = angle * Math.PI / 180;
+        const cosH = (Math.sin(rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
+        return Math.acos(Math.max(-1, Math.min(1, cosH))) * 180 / Math.PI / 15;
+    };
+
+    const sunrise = solarNoon - hourAngle(-0.833);
+    const sunset = solarNoon + hourAngle(-0.833);
+    const fajr = solarNoon - hourAngle(-18);
+    const sehri = fajr - (5 / 60);
+    const dhuhr = solarNoon + (4 / 60);
+    const asrAngle = Math.atan(1 / (2 + Math.tan(Math.abs(lat - decl)))) * 180 / Math.PI;
+    const asr = solarNoon + hourAngle(asrAngle);
+    const maghrib = sunset + (3 / 60);
+    const isha = solarNoon + hourAngle(-18);
+
+    const fmt = (decHours) => {
+        let totalMins = Math.round(decHours * 60);
+        let h = Math.floor(totalMins / 60) % 24;
+        let m = totalMins % 60;
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        const bnD = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+        const toBn = n => n.toString().padStart(2, '0').replace(/\d/g, d => bnD[d]);
+        return toBn(h) + ':' + toBn(m) + ' ' + ampm;
+    };
+
+    document.getElementById('sun-times').innerHTML = `🌅 সূর্যোদয়: ${fmt(sunrise)} &nbsp;|&nbsp; 🌇 সূর্যাস্ত: ${fmt(sunset)}`;
+    document.getElementById('prayer-times').innerHTML = `
+        <span style="background:#065f46;padding:4px 9px;border-radius:5px;border:1px solid #34d399">🌙 সেহরি শেষ: ${fmt(sehri)}</span>
+        <span style="background:#065f46;padding:4px 9px;border-radius:5px">ফজর: ${fmt(fajr)}</span>
+        <span style="background:#065f46;padding:4px 9px;border-radius:5px">যোহর: ${fmt(dhuhr)}</span>
+        <span style="background:#065f46;padding:4px 9px;border-radius:5px">আসর: ${fmt(asr)}</span>
+        <span style="background:#b91c1c;padding:4px 9px;border-radius:5px;border:1px solid #fca5a5">🌇 মাগরিব / ইফতার: ${fmt(maghrib)}</span>
+        <span style="background:#065f46;padding:4px 9px;border-radius:5px">এশা: ${fmt(isha)}</span>
+    `;
 }
-loadChitalmariTimes();     
+loadChitalmariTimes();    
 </script>
 </body>
 </html>
