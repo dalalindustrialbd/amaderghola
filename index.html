@@ -607,16 +607,19 @@ function deletePublicComplaint(index) {
     renderAdminData();
     location.reload();
 }
-  let bClicks = 0;
+ let bClicks = 0;
 let bTimer = null;
 const bEl = document.getElementById('secret-bismillah');
 if (bEl) {
-    bEl.addEventListener('click', () => {
+    bEl.addEventListener('click', function() {
         bClicks++;
         if (bClicks === 1) {
-            bTimer = setTimeout(() => {
+            bTimer = setTimeout(function() {
                 if (bClicks === 3) {
-                    openAdminModal();
+                    const modal = document.getElementById('admin-login-modal');
+                    if (modal) {
+                        modal.style.display = 'flex';
+                    }
                 }
                 bClicks = 0;
             }, 1000);
