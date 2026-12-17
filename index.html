@@ -357,7 +357,60 @@ function loadChitalmariTimes() {
         <span style="background:#065f46;padding:4px 9px;border-radius:5px">এশা: ${fmt(isha)}</span>
     `;
 }
-loadChitalmariTimes();    
+loadChitalmariTimes(); 
+  function updateRepTimers() {
+    const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    const toBn = n => n.toString().replace(/\d/g, d => bnDigits[d]);
+    const today = new Date();
+    document.querySelectorAll('.rep-timer').forEach(el => {
+        const end = new Date(el.getAttribute('data-end'));
+        const diffTime = end - today;
+        if (diffTime <= 0) {
+            el.textContent = "⏳ দায়িত্বের মেয়াদ শেষ হয়েছে";
+            el.style.background = "#fee2e2";
+            el.style.color = "#b91c1c";
+        } else {
+            const totalDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            const years = Math.floor(totalDays / 365);
+            const months = Math.floor((totalDays % 365) / 30);
+            const days = (totalDays % 365) % 30;
+            el.textContent = `⏳ মেয়াদ বাকি: ${toBn(years)} বছর ${toBn(months)} মাস ${toBn(days)} দিন`;
+        }
+    });
+}
+updateRepTimers();
+
+function loadComplaints() {
+    const saved = JSON.parse(localStorage.getItem('ghola_public_complaints') || '[]');
+    const feed = document.getElementById('complaint-feed');
+    saved.forEach(item => {
+        const div = document.createElement('div');
+        div.style = "background:#fffbeb;border-left:4px solid #d97706;padding:10px;border-radius:6px";
+        div.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#92400e"><span>👤 ছদ্মনাম: ${item.name}</span><span>বিষয়: ${item.target}</span></div><p style="font-size:13px;color:#374151;margin-top:4px">${item.msg}</p>`;
+        feed.prepend(div);
+    });
+}
+loadComplaints();
+
+function addPublicComplaint(e) {
+    e.preventDefault();
+    const name = document.getElementById('pseudo-name').value.trim();
+    const target = document.getElementById('rep-target').value;
+    const msg = document.getElementById('public-msg').value.trim();
+    
+    const saved = JSON.parse(localStorage.getItem('ghola_public_complaints') || '[]');
+    saved.push({ name, target, msg });
+    localStorage.setItem('ghola_public_complaints', JSON.stringify(saved));
+    
+    const feed = document.getElementById('complaint-feed');
+    const div = document.createElement('div');
+    div.style = "background:#fffbeb;border-left:4px solid #d97706;padding:10px;border-radius:6px";
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#92400e"><span>👤 ছদ্মনাম: ${name}</span><span>বিষয়: ${target}</span></div><p style="font-size:13px;color:#374151;margin-top:4px">${msg}</p>`;
+    feed.prepend(div);
+    
+    e.target.reset();
+    alert("আপনার মতামত ছদ্মনামে উন্মুক্ত বোর্ডে প্রকাশিত হয়েছে!");
+}
 </script>
 </body>
 </html>
