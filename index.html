@@ -474,6 +474,90 @@ function addPublicComplaint(e) {
 }, 4000);
     alert("আপনার মতামত ছদ্মনামে উন্মুক্ত বোর্ডে প্রকাশিত হয়েছে!");
 }
+  const ADMIN_USER = "masum.725@";
+const SECURITY_ANS = "baroguni-9380";
+
+function getAdminPass() {
+    return localStorage.getItem('ghola_admin_custom_pass') || "MasuM725@#$Ghola1998";
+}
+
+function openAdminModal(e) {
+    if (e) e.preventDefault();
+    if (sessionStorage.getItem('ghola_admin_logged') === 'true') {
+        document.getElementById('admin-dashboard').style.display = 'block';
+        document.getElementById('admin-dashboard').scrollIntoView({ behavior: 'smooth' });
+        renderAdminData();
+    } else {
+        document.getElementById('admin-login-modal').style.display = 'flex';
+    }
+}
+
+function closeAdminModal() {
+    document.getElementById('admin-login-modal').style.display = 'none';
+}
+
+function toggleForgotBox(showForgot) {
+    document.getElementById('login-form-box').style.display = showForgot ? 'none' : 'block';
+    document.getElementById('forgot-form-box').style.display = showForgot ? 'block' : 'none';
+}
+
+function recoverAdminPassword(e) {
+    e.preventDefault();
+    const ans = document.getElementById('security-answer').value.trim();
+    const newPass = document.getElementById('new-admin-pass').value.trim();
+    if (ans === SECURITY_ANS || ans.toLowerCase() === "barguni 9380") {
+        localStorage.setItem('ghola_admin_custom_pass', newPass);
+        alert(`✅ সঠিক উত্তর! আপনার ইউজারনেম: "${ADMIN_USER}" এবং নতুন পাসওয়ার্ড "${newPass}" সেট হয়েছে। এখন লগইন করুন।`);
+        toggleForgotBox(false);
+    } else {
+        alert("❌ নিরাপত্তা প্রশ্নের উত্তর ভুল হয়েছে! আবার চেষ্টা করুন।");
+    }
+}
+
+function checkAdminLogin(e) {
+    e.preventDefault();
+    const u = document.getElementById('admin-user').value.trim();
+    const p = document.getElementById('admin-pass').value.trim();
+    if (u === ADMIN_USER && p === getAdminPass()) {
+        sessionStorage.setItem('ghola_admin_logged', 'true');
+        closeAdminModal();
+        document.getElementById('admin-dashboard').style.display = 'block';
+        document.getElementById('admin-dashboard').scrollIntoView({ behavior: 'smooth' });
+        renderAdminData();
+        alert("স্বাগতম অ্যাডমিন! আপনার কন্ট্রোল প্যানেল চালু হয়েছে।");
+    } else {
+        alert("❌ ভুল ইউজারনেম বা পাসওয়ার্ড! আবার চেষ্টা করুন।");
+    }
+}
+
+function adminLogout() {
+    sessionStorage.removeItem('ghola_admin_logged');
+    document.getElementById('admin-dashboard').style.display = 'none';
+    alert("সফলভাবে লগআউট হয়েছে।");
+}
+
+function renderAdminData() {
+    const pubSaved = JSON.parse(localStorage.getItem('ghola_public_complaints') || '[]');
+    const pubList = document.getElementById('admin-public-list');
+    if (pubSaved.length === 0) {
+        pubList.innerHTML = "কোনো নতুন উন্মুক্ত অভিযোগ নেই।";
+    } else {
+        pubList.innerHTML = pubSaved.map((item, idx) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #e5e7eb">
+                <div><strong>${item.name}</strong> (${item.target}): ${item.msg}</div>
+                <button onclick="deletePublicComplaint(${idx})" style="background:#dc2626;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer">মুছুন</button>
+            </div>
+        `).join('');
+    }
+}
+
+function deletePublicComplaint(index) {
+    const pubSaved = JSON.parse(localStorage.getItem('ghola_public_complaints') || '[]');
+    pubSaved.splice(index, 1);
+    localStorage.setItem('ghola_public_complaints', JSON.stringify(pubSaved));
+    renderAdminData();
+    location.reload();
+}
 </script>
 </body>
 </html>
