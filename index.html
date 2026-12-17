@@ -307,6 +307,55 @@ a{text-decoration:none;color:inherit}
   </div>
 </div>
 </div>
+  <!-- অ্যাডমিন লগইন পপ-আপ (Modal) -->
+<div id="admin-login-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;max-width:380px;width:100%;border-radius:12px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.3)">
+    <div style="background:#0e5a36;color:#fff;padding:14px 18px;font-weight:700;display:flex;justify-content:space-between;align-items:center">
+      <span>🔐 অ্যাডমিন লগইন (মোঃ মাসুম বিল্লাহ)</span>
+      <span onclick="closeAdminModal()" style="cursor:pointer;font-size:20px">&times;</span>
+    </div>
+    <div style="padding:20px">
+      <form id="login-form-box" onsubmit="checkAdminLogin(event)">
+        <input type="text" id="admin-user" class="form-control" required placeholder="ইউজারনেম লিখুন *">
+        <input type="password" id="admin-pass" class="form-control" required placeholder="পাসওয়ার্ড লিখুন *">
+        <button type="submit" class="submit-btn">🔓 লগইন করুন</button>
+        <div style="text-align:center;margin-top:12px">
+          <a href="javascript:void(0)" onclick="toggleForgotBox(true)" style="color:#dc2626;font-size:13px;font-weight:700;text-decoration:underline">পাসওয়ার্ড ভুলে গেছেন? (Forgot Password)</a>
+        </div>
+      </form>
+
+      <form id="forgot-form-box" style="display:none" onsubmit="recoverAdminPassword(event)">
+        <div style="background:#fefce8;border:1px solid #fde047;padding:8px;border-radius:6px;font-size:12px;color:#854d0e;margin-bottom:10px;font-weight:600">
+          নিরাপত্তা প্রশ্নের সঠিক উত্তর দিলে নতুন পাসওয়ার্ড সেট করতে পারবেন।
+        </div>
+        <label style="font-size:13px;font-weight:700;color:#1f2937;display:block;margin-bottom:4px">প্রশ্ন: আপনার গ্রামের ডাকঘরের নাম ও কোড কী?</label>
+        <input type="text" id="security-answer" class="form-control" required placeholder="উত্তর লিখুন *">
+        <input type="text" id="new-admin-pass" class="form-control" required placeholder="নতুন পাসওয়ার্ড লিখুন *">
+        <button type="submit" class="submit-btn" style="background:#b45309">🔄 পাসওয়ার্ড পরিবর্তন করুন</button>
+        <div style="text-align:center;margin-top:10px">
+          <a href="javascript:void(0)" onclick="toggleForgotBox(false)" style="color:#0e5a36;font-size:13px;font-weight:700">← লগইন পেজে ফিরে যান</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- লগইন করার পর দৃশ্যমান অ্যাডমিন ড্যাশবোর্ড -->
+<div id="admin-dashboard" class="section-box" style="display:none;border:3px solid #1e3a8a;background:#eff6ff">
+  <div class="panel-header" style="background:#1e3a8a">
+    <span>🛠️ অ্যাডমিন কন্ট্রোল প্যানেল (স্বাগতম, মোঃ মাসুম বিল্লাহ)</span>
+    <button onclick="adminLogout()" style="background:#dc2626;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:700;cursor:pointer">🚪 লগআউট</button>
+  </div>
+  <div class="panel-body">
+    <h4 style="color:#b91c1c;margin-bottom:8px">🛡️ গোপন মাদক ও অপরাধ সংক্রান্ত অভিযোগসমূহ:</h4>
+    <div id="secret-complaints-list" style="background:#fff;padding:12px;border-radius:8px;border:1px solid #bfdbfe;margin-bottom:18px;font-size:13px">
+      এখনো কোনো গোপন অভিযোগ জমা পড়েনি।
+    </div>
+
+    <h4 style="color:#065f46;margin-bottom:8px">📢 উন্মুক্ত অভিযোগ বোর্ড নিয়ন্ত্রণ (ডিলিট করুন):</h4>
+    <div id="admin-public-list" style="background:#fff;padding:12px;border-radius:8px;border:1px solid #bfdbfe;font-size:13px"></div>
+  </div>
+</div>
 <footer class="footer"><div class="container footer-inner"><div>📍 ঘোলা, বাংলাদেশ &nbsp;|&nbsp; ✉️ info@amaderghola.eu.org &nbsp;|&nbsp; 🌐 www.amaderghola.eu.org</div><div style="color:#fde047;font-weight:700">— সাথে থাকুন, গড়ুন উন্নত ঘোলা —</div></div></footer>
 <script>
 function updateClockAndDates() {
