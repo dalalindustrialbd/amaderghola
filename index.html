@@ -73,7 +73,6 @@ a{text-decoration:none;color:inherit}
 .footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 @media(max-width:900px){.cards-grid{grid-template-columns:repeat(4,1fr)}.main-grid,.inst-grid{grid-template-columns:1fr}}
 @media(max-width:500px){.cards-grid{grid-template-columns:repeat(2,1fr)}.form-row{grid-template-columns:1fr}}
-.navbar .container, .section-box, .footer .container {
   .navbar {
     width: 100%;
 }
@@ -552,13 +551,6 @@ function addPublicComplaint(e) {
     feed.prepend(div);
     
     e.target.reset();
-  setTimeout(() => {
-    const splash = document.getElementById('salam-splash');
-    if (splash) {
-        splash.style.opacity = '0';
-        setTimeout(() => splash.remove(), 600);
-    }
-}, 4000);
     alert("আপনার মতামত ছদ্মনামে উন্মুক্ত বোর্ডে প্রকাশিত হয়েছে!");
 }
   const ADMIN_USER = "masum.725@";
@@ -664,7 +656,7 @@ if (bEl) {
         }
     });
 </script>
-
+<link href="https://googleapis.com" rel="stylesheet">
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
 body { font-family: 'Hind Siliguri', 'Segoe UI', Arial, sans-serif !important; background: #f0f4f1 !important; }
@@ -673,7 +665,7 @@ body { font-family: 'Hind Siliguri', 'Segoe UI', Arial, sans-serif !important; b
 .nav-list li { flex: 1 !important; text-align: center !important; }
 .section-box { width: calc(100% - 48px) !important; margin: 30px 24px !important; }
 .cat-card, .panel, .inst-card { transition: transform 0.25s ease, box-shadow 0.25s ease !important; }
-.cat-card:hover, .inst-card:hover { transform: translateY(-5px) !important; box-shadow: 0 10px 20px rgba(0,0,0,0.15) !important; }
+<link href="https://googleapis.com" rel="stylesheet">
 #sun-times { display: inline-flex !important; align-items: center !important; gap: 8px !important; }
 #prayer-times { display: flex !important; flex: 1 !important; justify-content: space-between !important; align-items: center !important; flex-wrap: wrap !important; gap: 8px !important; }
 #prayer-times span { flex: 1 !important; text-align: center !important; }
@@ -688,7 +680,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
     function fetchLiveComplaints() {
         if (!feed) return;
-        fetch(GHOLA_API_URL + "?action=getComplaints")
+        const GHOLA_API_URL = "https://google.com";
             .then(r => r.json())
             .then(list => {
                 if (Array.isArray(list) && list.length > 0) {
