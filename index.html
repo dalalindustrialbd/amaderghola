@@ -664,6 +664,69 @@ if (bEl) {
         }
     });
 }
+  <script>
+const GHOLA_API_URL = "https://script.google.com/macros/s/AKfycbzagPU_LRpTpGhr70j7AnjsEA6SDTVk36t9XMOwQjud8Rf6f7wtjMfdUgcZBiHzmsd9/exec";
+
+function loadComplaints() {
+    const feed = document.getElementById('complaint-feed');
+    if (!feed) return;
+    feed.innerHTML = '<div style="text-align:center;color:#92400e;padding:10px;font-weight:600">⏳ অভিযোগসমূহ লোড হচ্ছে...</div>';
+    
+    fetch(GHOLA_API_URL + "?action=getComplaints")
+        .then(res => res.json())
+        .then(data => {
+            feed.innerHTML = '';
+            if (data.length === 0) {
+                feed.innerHTML = '<div style="background:#fffbeb;border-left:4px solid #d97706;padding:10px;border-radius:6px"><p style="font-size:13.5px;color:#374151">এখনো কোনো নতুন অভিযোগ জমা পড়েনি। প্রথম মতামতটি আপনি দিন!</p></div>';
+                return;
+            }
+            data.forEach(item => {
+                const div = document.createElement('div');
+                div.style = "background:#fffbeb;border-left:4px solid #d97706;padding:10px;border-radius:6px;margin-bottom:8px";
+                div.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#92400e;flex-wrap:wrap;gap:5px"><span>👤 ছদ্মনাম: ${item.name}</span><span>বিষয়: ${item.target} (${item.date || ''})</span></div><p style="font-size:13.5px;color:#374151;margin-top:5px">${item.message}</p>`;
+                feed.appendChild(div);
+            });
+        })
+        .catch(() => {
+            feed.innerHTML = '<div style="color:#dc2626;font-size:13px">তথ্য লোড হতে সাময়িক সমস্যা হচ্ছে, পেজটি রিফ্রেশ করুন।</div>';
+        });
+}
+
+function addPublicComplaint(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const oldText = btn.textContent;
+    btn.textContent = "⏳ প্রকাশ হচ্ছে, অপেক্ষা করুন...";
+    btn.disabled = true;
+
+    const payload = {
+        action: 'addComplaint',
+        name: document.getElementById('pseudo-name').value.trim(),
+        target: document.getElementById('rep-target').value,
+        message: document.getElementById('public-msg').value.trim()
+    };
+
+    fetch(GHOLA_API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(() => {
+        e.target.reset();
+        btn.textContent = oldText;
+        btn.disabled = false;
+        alert("✅ আপনার মতামত সফলভাবে প্রকাশিত হয়েছে এবং সবাই এটি দেখতে পাবে!");
+        loadComplaints();
+    })
+    .catch(() => {
+        btn.textContent = oldText;
+        btn.disabled = false;
+        alert("❌ দুঃখিত, সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    });
+}
+
+loadComplaints();
+</script>
 </script>
 </body>
   <link href="https://googleapis.com" rel="stylesheet">
