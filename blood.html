@@ -73,7 +73,7 @@ input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:8px;
 <script>
 const SUB = "script";
 const HOST = SUB + ".google.com";
-const SCRIPT_ID = "AKfycbzagPU_LRpTpGhr70j7AnjsEA6SDTVk36t9XMOwQjud8Rf6f7wtjMfdUgcZBiHzmsd9";
+const SCRIPT_ID = "AKfycbwiKvm1EFTkporizUT7phdZ6hKd_1vh9iGefVLX0a7oa5DINnNchevhbDanCsTm9qWD";
 const API_URL = "https://" + HOST + "/macros/s/" + SCRIPT_ID + "/exec";
 let donors = [];
 
@@ -146,14 +146,13 @@ function addDonor(e) {
     count: toTitleCase(document.getElementById('d-count').value),
     address: toTitleCase(document.getElementById('d-address').value)
   };
-  fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
-    .then(r => r.json())
+  fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) })
     .then(() => {
       e.target.reset();
       btn.textContent = "✅ রক্তদাতা তালিকায় যুক্ত করুন";
       btn.disabled = false;
       alert("✅ আলহামদুলিল্লাহ! আপনার নাম রক্তদাতা তালিকায় যুক্ত হয়েছে।");
-      loadDonors();
+      setTimeout(loadDonors, 1500);
     })
     .catch(() => {
       btn.textContent = "✅ রক্তদাতা তালিকায় যুক্ত করুন";
