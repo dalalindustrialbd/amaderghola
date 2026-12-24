@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>জরুরি রক্তদাতা তালিকা - আমাদের ঘোলা</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#fef2f2;color:#1f2937;line-height:1.6}
+.top-bar{background:#b91c1c;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:4px solid #facc15}
+.top-bar h1{font-size:21px}
+.home-btn{background:#facc15;color:#111827;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px}
+.container{max-width:1100px;margin:25px auto;padding:0 15px}
+.card{background:#fff;border-radius:12px;padding:22px;box-shadow:0 4px 12px rgba(0,0,0,0.08);border-top:5px solid #dc2626}
+.grid-2{display:grid;grid-template-columns:1.2fr 1fr;gap:25px}
+@media(max-width:768px){.grid-2{grid-template-columns:1fr}}
+input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:8px;font-size:14.5px;margin-bottom:12px}
+.btn-red{width:100%;padding:12px;border:none;border-radius:8px;font-size:15px;font-weight:700;color:#fff;background:#dc2626;cursor:pointer}
+.search-box{background:#fff5f5;padding:14px;border-radius:10px;border:1px solid #fecaca;margin-bottom:15px}
+.item-list{max-height:480px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.donor-item{background:#fff;border:1px solid #fee2e2;border-left:5px solid #dc2626;padding:13px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.04)}
+.badge{background:#dc2626;color:#fff;padding:3px 12px;border-radius:20px;font-size:13px;font-weight:700}
+.call-btn{display:inline-block;background:#16a34a;color:#fff;padding:5px 14px;border-radius:6px;text-decoration:none;font-size:13.5px;font-weight:700;margin-top:7px}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>🩸 আমাদের ঘোলা — জরুরি রক্তদাতা তালিকা</h1>
+  <a href="index.html" class="home-btn">🏠 মূল পাতায় ফিরে যান</a>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="grid-2">
+      <div>
+        <h2 style="color:#b91c1c;font-size:18px;margin-bottom:12px">🔍 রক্তদাতা খুঁজুন</h2>
+        <div class="search-box">
+          <select id="blood-filter" onchange="renderDonors()">
+            <option value="">সব রক্তের গ্রুপ দেখুন</option>
+            <option value="A+">A+ (এ পজিটিভ)</option><option value="A-">A- (এ নেগেটিভ)</option>
+            <option value="B+">B+ (বি পজিটিভ)</option><option value="B-">B- (বি নেগেটিভ)</option>
+            <option value="O+">O+ (ও পজিটিভ)</option><option value="O-">O- (ও নেগেটিভ)</option>
+            <option value="AB+">AB+ (এবি পজিটিভ)</option><option value="AB-">AB- (এবি নেগেটিভ)</option>
+          </select>
+          <input type="text" id="blood-search" onkeyup="renderDonors()" placeholder="রক্তদাতার নাম বা পাড়ার নাম লিখে খুঁজুন...">
+          <div id="blood-count" style="font-size:14px;font-weight:700;color:#b91c1c">⏳ তালিকা লোড হচ্ছে...</div>
+        </div>
+        <div id="donor-list" class="item-list"></div>
+      </div>
+
+      <div>
+        <h2 style="color:#b91c1c;font-size:18px;margin-bottom:12px">➕ নতুন রক্তদাতা হিসেবে নাম লেখান</h2>
+        <form onsubmit="addDonor(event)">
+          <input type="text" id="d-name" placeholder="রক্তদাতার পূর্ণ নাম *" required>
+          <select id="d-group" required>
+            <option value="">রক্তের গ্রুপ নির্বাচন করুন *</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+          </select>
+          <input type="tel" id="d-phone" placeholder="মোবাইল নম্বর (যেমন: 017...) *" required>
+          <input type="text" id="d-count" placeholder="কতবার রক্ত দিয়েছেন? (যেমন: ৩ বার)" required>
+          <input type="text" id="d-address" placeholder="পাড়া বা ঠিকানা (যেমন: মধ্যপাড়া, ঘোলা) *" required>
+          <button type="submit" class="btn-red">✅ রক্তদাতা তালিকায় যুক্ত করুন</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_ID = "AKfycbzagPU_LRpTpGhr70j7AnjsEA6SDTVk36t9XMOwQjud8Rf6f7wtjMfdUgcZBiHzmsd9";
+const API_URL = "https://google.com" + SCRIPT_ID + "/exec";
+let donors = [];
+
+function loadDonors() {
+  fetch(API_URL + "?action=getAll")
+    .then(r => r.json())
+    .then(data => {
+      donors = data.donors || [];
+      renderDonors();
+    })
+    .catch(() => {
+      document.getElementById('blood-count').textContent = "❌ তথ্য লোড হতে সমস্যা হয়েছে, পেজটি রিফ্রেশ করুন।";
+    });
+}
+
+function renderDonors() {
+  const grp = document.getElementById('blood-filter').value;
+  const q = document.getElementById('blood-search').value.toLowerCase();
+  const list = document.getElementById('donor-list');
+  const filtered = donors.filter(d => {
+    const matchGrp = !grp || d.Group === grp;
+    const matchText = !q || String(d.Name).toLowerCase().includes(q) || String(d.Address).toLowerCase().includes(q);
+    return matchGrp && matchText;
+  });
+  document.getElementById('blood-count').textContent = `মোট পাওয়া গেছে: ${filtered.length} জন রক্তদাতা`;
+  list.innerHTML = filtered.length ? '' : '<p style="color:#6b7280">এই গ্রুপে এখনো কোনো রক্তদাতা যুক্ত হননি।</p>';
+  filtered.forEach(d => {
+    list.innerHTML += `<div class="donor-item">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:16px">👤 ${d.Name}</strong>
+        <span class="badge">${d.Group}</span>
+      </div>
+      <div style="font-size:13.5px;color:#4b5563;margin-top:5px">📍 ঠিকানা: ${d.Address} | 🩸 রক্তদান: ${d.Count}</div>
+      <a href="tel:${d.Phone}" class="call-btn">📞 কল করুন: ${d.Phone}</a>
+    </div>`;
+  });
+}
+
+function addDonor(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.textContent = "⏳ যুক্ত হচ্ছে...";
+  btn.disabled = true;
+  const payload = {
+    action: 'addDonor',
+    name: document.getElementById('d-name').value.trim(),
+    group: document.getElementById('d-group').value,
+    phone: document.getElementById('d-phone').value.trim(),
+    count: document.getElementById('d-count').value.trim(),
+    address: document.getElementById('d-address').value.trim()
+  };
+  fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
+    .then(r => r.json())
+    .then(() => {
+      e.target.reset();
+      btn.textContent = "✅ রক্তদাতা তালিকায় যুক্ত করুন";
+      btn.disabled = false;
+      alert("✅ আলহামদুলিল্লাহ! আপনার নাম রক্তদাতা তালিকায় যুক্ত হয়েছে।");
+      loadDonors();
+    })
+    .catch(() => {
+      btn.textContent = "✅ রক্তদাতা তালিকায় যুক্ত করুন";
+      btn.disabled = false;
+      alert("❌ সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    });
+}
+
+loadDonors();
+</script>
+</body>
+</html>
