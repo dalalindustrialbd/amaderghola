@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ঘোলার প্রবাসী তথ্যভাণ্ডার - আমাদের ঘোলা</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eff6ff;color:#1f2937;line-height:1.6}
+.top-bar{background:#1e40af;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:4px solid #facc15}
+.top-bar h1{font-size:21px}
+.home-btn{background:#facc15;color:#111827;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px}
+.container{max-width:1100px;margin:25px auto;padding:0 15px}
+.card{background:#fff;border-radius:12px;padding:22px;box-shadow:0 4px 12px rgba(0,0,0,0.08);border-top:5px solid #1d4ed8}
+.grid-2{display:grid;grid-template-columns:1.2fr 1fr;gap:25px}
+@media(max-width:768px){.grid-2{grid-template-columns:1fr}}
+input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:8px;font-size:14.5px;margin-bottom:12px}
+.btn-blue{width:100%;padding:12px;border:none;border-radius:8px;font-size:15px;font-weight:700;color:#fff;background:#1d4ed8;cursor:pointer}
+.search-box{background:#eff6ff;padding:14px;border-radius:10px;border:1px solid #bfdbfe;margin-bottom:15px}
+.item-list{max-height:480px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.probasi-item{background:#fff;border:1px solid #dbeafe;border-left:5px solid #1d4ed8;padding:13px;border-radius:8px;cursor:pointer;transition:0.2s}
+.probasi-item:hover{background:#f8fafc}
+.badge{background:#1d4ed8;color:#fff;padding:3px 12px;border-radius:20px;font-size:12.5px;font-weight:700}
+.details-box{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #93c5fd;font-size:13.5px;color:#1e3a8a;background:#f0f9ff;padding:10px;border-radius:6px}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>✈️ ঘোলার প্রবাসী তথ্যভাণ্ডার</h1>
+  <a href="index.html" class="home-btn">🏠 মূল পাতায় ফিরে যান</a>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="grid-2">
+      <div>
+        <h2 style="color:#1e40af;font-size:18px;margin-bottom:12px">🌍 দেশ বা নাম দিয়ে প্রবাসী খুঁজুন</h2>
+        <div class="search-box">
+          <input type="text" id="probasi-search" onkeyup="renderProbasi()" placeholder="দেশের নাম (বাংলা বা English) অথবা প্রবাসীর নাম লিখুন...">
+          <div id="probasi-count" style="font-size:14px;font-weight:700;color:#1e40af">⏳ তালিকা লোড হচ্ছে...</div>
+          <div style="font-size:12px;color:#4b5563;margin-top:4px">💡 যেকোনো প্রবাসীর নামের ওপর ক্লিক করলে বিস্তারিত তথ্য দেখা যাবে।</div>
+        </div>
+        <div id="probasi-list" class="item-list"></div>
+      </div>
+
+      <div>
+        <h2 style="color:#1e40af;font-size:18px;margin-bottom:12px">➕ নতুন প্রবাসীর তথ্য যোগ করুন</h2>
+        <form onsubmit="addProbasi(event)">
+          <input type="text" id="p-name" placeholder="প্রবাসীর পূর্ণ নাম *" required>
+          <input type="text" id="p-father" placeholder="পিতার নাম *" required>
+          <input type="text" id="p-country" list="world-countries" placeholder="কোন দেশে থাকেন? (বাংলা বা English লিখুন) *" required>
+          <datalist id="world-countries">
+            <option value="সৌদি আরব (Saudi Arabia)"><option value="সংযুক্ত আরব আমিরাত / দুবাই (UAE)">
+            <option value="মালয়েশিয়া (Malaysia)"><option value="কাতার (Qatar)">
+            <option value="ওমান (Oman)"><option value="কুয়েত (Kuwait)">
+            <option value="বাহরাইন (Bahrain)"><option value="সিঙ্গাপুর (Singapore)">
+            <option value="ইতালি (Italy)"><option value="যুক্তরাজ্য / লন্ডন (UK)">
+            <option value="যুক্তরাষ্ট্র / আমেরিকা (USA)"><option value="কানাডা (Canada)">
+            <option value="দক্ষিণ কোরিয়া (South Korea)"><option value="জাপান (Japan)">
+            <option value="অস্ট্রেলিয়া (Australia)"><option value="পর্তুগাল (Portugal)">
+            <option value="ফ্রান্স (France)"><option value="জার্মানি (Germany)">
+            <option value="স্পেন (Spain)"><option value="গ্রিস (Greece)">
+            <option value="মালদ্বীপ (Maldives)"><option value="ব্রুনাই (Brunei)">
+            <option value="জর্ডান (Jordan)"><option value="লেবানন (Lebanon)">
+            <option value="ইরাক (Iraq)"><option value="লিবিয়া (Libya)">
+            <option value="দক্ষিণ আফ্রিকা (South Africa)"><option value="মরিশাস (Mauritius)">
+            <option value="ভারত (India)"><option value="নেপাল (Nepal)">
+          </datalist>
+          <input type="tel" id="p-phone" placeholder="প্রবাসের বা পরিবারের মোবাইল নম্বর *" required>
+          <input type="text" id="p-years" placeholder="কত বছর ধরে প্রবাসে আছেন? (যেমন: ৫ বছর)" required>
+          <input type="text" id="p-status" placeholder="কাজকর্ম কেমন চলছে? (যেমন: আলহামদুলিল্লাহ ভালো)" required>
+          <button type="submit" class="btn-blue">✅ প্রবাসী তালিকায় যুক্ত করুন</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_ID = "AKfycbzagPU_LRpTpGhr70j7AnjsEA6SDTVk36t9XMOwQjud8Rf6f7wtjMfdUgcZBiHzmsd9";
+const API_URL = "https://google.com" + SCRIPT_ID + "/exec";
+let probasiList = [];
+
+function loadProbasi() {
+  fetch(API_URL + "?action=getAll")
+    .then(r => r.json())
+    .then(data => {
+      probasiList = data.probasi || [];
+      renderProbasi();
+    })
+    .catch(() => {
+      document.getElementById('probasi-count').textContent = "❌ তথ্য লোড হতে সমস্যা হয়েছে, পেজটি রিফ্রেশ করুন।";
+    });
+}
+
+function renderProbasi() {
+  const q = document.getElementById('probasi-search').value.toLowerCase();
+  const list = document.getElementById('probasi-list');
+  const filtered = probasiList.filter(p => {
+    return !q || String(p.Country).toLowerCase().includes(q) || String(p.Name).toLowerCase().includes(q);
+  });
+  document.getElementById('probasi-count').textContent = q 
+    ? `সার্চ ফলাফল: "${document.getElementById('probasi-search').value}"-এ ${filtered.length} জন প্রবাসী আছেন`
+    : `মোট নিবন্ধিত প্রবাসী: ${filtered.length} জন`;
+    
+  list.innerHTML = filtered.length ? '' : '<p style="color:#6b7280">কোনো প্রবাসীর তথ্য পাওয়া যায়নি।</p>';
+  filtered.forEach((p, idx) => {
+    list.innerHTML += `<div class="probasi-item" onclick="toggleDetails(${idx})">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px">
+        <strong style="font-size:16px">✈️ ${p.Name} <span style="font-size:12px;color:#2563eb">(বিস্তারিত দেখুন ▾)</span></strong>
+        <span class="badge">${p.Country}</span>
+      </div>
+      <div id="det-${idx}" class="details-box">
+        👨 <strong>পিতার নাম:</strong> ${p.Father}<br>
+        🌍 <strong>দেশের নাম:</strong> ${p.Country}<br>
+        ⏳ <strong>প্রবাসকাল:</strong> ${p.Years}<br>
+        💼 <strong>কাজকর্মের অবস্থা:</strong> ${p.Status}<br>
+        📱 <strong>মোবাইল নম্বর:</strong> <a href="tel:${p.Phone}" style="color:#16a34a;font-weight:700">${p.Phone}</a>
+      </div>
+    </div>`;
+  });
+}
+
+function toggleDetails(idx) {
+  const el = document.getElementById('det-' + idx);
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+function addProbasi(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.textContent = "⏳ যুক্ত হচ্ছে...";
+  btn.disabled = true;
+  const payload = {
+    action: 'addProbasi',
+    name: document.getElementById('p-name').value.trim(),
+    father: document.getElementById('p-father').value.trim(),
+    country: document.getElementById('p-country').value.trim(),
+    phone: document.getElementById('p-phone').value.trim(),
+    years: document.getElementById('p-years').value.trim(),
+    status: document.getElementById('p-status').value.trim()
+  };
+  fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
+    .then(r => r.json())
+    .then(() => {
+      e.target.reset();
+      btn.textContent = "✅ প্রবাসী তালিকায় যুক্ত করুন";
+      btn.disabled = false;
+      alert("✅ প্রবাসীর তথ্য সফলভাবে যুক্ত হয়েছে!");
+      loadProbasi();
+    })
+    .catch(() => {
+      btn.textContent = "✅ প্রবাসী তালিকায় যুক্ত করুন";
+      btn.disabled = false;
+      alert("❌ সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    });
+}
+
+loadProbasi();
+</script>
+</body>
+</html>
