@@ -22,7 +22,8 @@ input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:8px;
 .probasi-item:hover{background:#f8fafc}
 .serial-badge{background:#111827;color:#facc15;padding:2px 9px;border-radius:6px;font-size:13px;font-weight:700;margin-right:6px}
 .badge{background:#1d4ed8;color:#fff;padding:3px 12px;border-radius:20px;font-size:12.5px;font-weight:700}
-.details-box{display:none;margin-top:10px;border-top:1px dashed #93c5fd;font-size:13.5px;color:#1e3a8a;background:#f0f9ff;padding:10px;border-radius:6px}
+.details-box{display:none;margin-top:10px;border-top:1px dashed #93c5fd;font-size:13.5px;color:#1e3a8a;background:#f0f9ff;padding:12px;border-radius:6px;line-height:1.8}
+.call-btn{display:inline-block;background:#16a34a;color:#fff;padding:5px 14px;border-radius:6px;text-decoration:none;font-size:13.5px;font-weight:700;margin-top:6px}
 </style>
 </head>
 <body>
@@ -90,9 +91,21 @@ function toTitleCase(str) {
   return String(str || '').trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 }
 
-function getVal(obj, key) {
-  const foundKey = Object.keys(obj).find(k => k.toLowerCase() === key.toLowerCase());
-  return foundKey ? obj[foundKey] : '';
+function extractField(obj, key, colIndex) {
+  if (!obj) return '';
+  if (Array.isArray(obj)) return obj[colIndex] !== undefined ? String(obj[colIndex]) : '';
+  const keys = Object.keys(obj);
+  const matched = keys.find(k => k.trim().toLowerCase() === key.toLowerCase());
+  if (matched && obj[matched] !== undefined && obj[matched] !== '') return String(obj[matched]);
+  return keys[colIndex] !== undefined ? String(obj[keys[colIndex]]) : '';
+}
+
+function formatPhone(raw) {
+  let num = String(raw || '').replace(/[^\d+]/g, '');
+  if (num && num.length === 10 && !num.startsWith('0') && !num.startsWith('+')) {
+    num = '0' + num;
+  }
+  return num;
 }
 
 function loadProbasi() {
@@ -111,8 +124,8 @@ function renderProbasi() {
   const q = document.getElementById('probasi-search').value.toLowerCase();
   const list = document.getElementById('probasi-list');
   const filtered = probasiList.filter(p => {
-    const country = String(getVal(p, 'country')).toLowerCase();
-    const name = String(getVal(p, 'name')).toLowerCase();
+    const country = extractField(p, 'country', 2).toLowerCase();
+    const name = extractField(p, 'name', 0).toLowerCase();
     return !q || country.includes(q) || name.includes(q);
   });
   document.getElementById('probasi-count').textContent = q 
@@ -121,12 +134,12 @@ function renderProbasi() {
     
   list.innerHTML = filtered.length ? '' : '<p style="color:#6b7280">কোনো প্রবাসীর তথ্য পাওয়া যায়নি।</p>';
   filtered.forEach((p, idx) => {
-    const name = toTitleCase(getVal(p, 'name'));
-    const father = toTitleCase(getVal(p, 'father'));
-    const country = toTitleCase(getVal(p, 'country'));
-    const years = toTitleCase(getVal(p, 'years'));
-    const status = toTitleCase(getVal(p, 'status'));
-    const phone = getVal(p, 'phone');
+    const name = toTitleCase(extractField(p, 'name', 0)) || 'নাম উল্লেখ নেই';
+    const father = toTitleCase(extractField(p, 'father', 1)) || 'তথ্য নেই';
+    const country = toTitleCase(extractField(p, 'country', 2)) || 'প্রবাসী';
+    const phone = formatPhone(extractField(p, 'phone', 3));
+    const years = toTitleCase(extractField(p, 'years', 4)) || 'তথ্য নেই';
+    const status = toTitleCase(extractField(p, 'status', 5)) || 'ভালো';
 
     list.innerHTML += `<div class="probasi-item" onclick="toggleDetails(${idx})">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px">
@@ -138,7 +151,7 @@ function renderProbasi() {
         🌍 <strong>দেশের নাম:</strong> ${country}<br>
         ⏳ <strong>প্রবাসকাল:</strong> ${years}<br>
         💼 <strong>কাজকর্মের অবস্থা:</strong> ${status}<br>
-        📱 <strong>মোবাইল নম্বর:</strong> <a href="tel:${phone}" style="color:#16a34a;font-weight:700">${phone}</a>
+        ${phone ? `<a href="tel:${phone}" class="call-btn" onclick="event.stopPropagation()">📞 কল করুন: ${phone}</a>` : `📱 <strong>মোবাইল:</strong> দেওয়া হয়নি`}
       </div>
     </div>`;
   });
@@ -159,7 +172,7 @@ function addProbasi(e) {
     name: toTitleCase(document.getElementById('p-name').value),
     father: toTitleCase(document.getElementById('p-father').value),
     country: toTitleCase(document.getElementById('p-country').value),
-    phone: document.getElementById('p-phone').value.trim(),
+    phone: formatPhone(document.getElementById('p-phone').value),
     years: toTitleCase(document.getElementById('p-years').value),
     status: toTitleCase(document.getElementById('p-status').value)
   };
