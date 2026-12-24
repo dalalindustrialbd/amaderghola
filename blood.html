@@ -22,7 +22,7 @@ input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:8px;
 .donor-item{background:#fff;border:1px solid #fee2e2;border-left:5px solid #dc2626;padding:14px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.04)}
 .serial-badge{background:#111827;color:#facc15;padding:2px 9px;border-radius:6px;font-size:13px;font-weight:700;margin-right:6px}
 .badge{background:#dc2626;color:#fff;padding:3px 12px;border-radius:20px;font-size:13px;font-weight:700}
-.call-btn{display:inline-block;background:#16a34a;color:#fff;padding:5px 14px;border-radius:6px;text-decoration:none;font-size:13.5px;font-weight:700;margin-top:7px}
+.call-btn{display:inline-block;background:#16a34a;color:#fff;padding:6px 15px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:700;margin-top:8px}
 </style>
 </head>
 <body>
@@ -84,9 +84,21 @@ function toTitleCase(str) {
   return String(str || '').trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 }
 
-function getVal(obj, key) {
-  const foundKey = Object.keys(obj).find(k => k.toLowerCase() === key.toLowerCase());
-  return foundKey ? obj[foundKey] : '';
+function extractField(obj, key, colIndex) {
+  if (!obj) return '';
+  if (Array.isArray(obj)) return obj[colIndex] !== undefined ? String(obj[colIndex]) : '';
+  const keys = Object.keys(obj);
+  const matched = keys.find(k => k.trim().toLowerCase() === key.toLowerCase());
+  if (matched && obj[matched] !== undefined && obj[matched] !== '') return String(obj[matched]);
+  return keys[colIndex] !== undefined ? String(obj[keys[colIndex]]) : '';
+}
+
+function formatPhone(raw) {
+  let num = String(raw || '').replace(/[^\d+]/g, '');
+  if (num && num.length === 10 && !num.startsWith('0') && !num.startsWith('+')) {
+    num = '0' + num;
+  }
+  return num;
 }
 
 function loadDonors() {
@@ -106,9 +118,9 @@ function renderDonors() {
   const q = document.getElementById('blood-search').value.toLowerCase();
   const list = document.getElementById('donor-list');
   const filtered = donors.filter(d => {
-    const dGroup = String(getVal(d, 'group')).toUpperCase();
-    const dName = String(getVal(d, 'name')).toLowerCase();
-    const dAddr = String(getVal(d, 'address')).toLowerCase();
+    const dGroup = extractField(d, 'group', 1).trim().toUpperCase();
+    const dName = extractField(d, 'name', 0).toLowerCase();
+    const dAddr = extractField(d, 'address', 4).toLowerCase();
     const matchGrp = !grp || dGroup === grp;
     const matchText = !q || dName.includes(q) || dAddr.includes(q);
     return matchGrp && matchText;
@@ -116,18 +128,19 @@ function renderDonors() {
   document.getElementById('blood-count').textContent = `মোট পাওয়া গেছে: ${toBnNum(filtered.length)} জন রক্তদাতা`;
   list.innerHTML = filtered.length ? '' : '<p style="color:#6b7280">এই গ্রুপে এখনো কোনো রক্তদাতা যুক্ত হননি।</p>';
   filtered.forEach((d, index) => {
-    const name = toTitleCase(getVal(d, 'name'));
-    const group = String(getVal(d, 'group')).toUpperCase();
-    const addr = toTitleCase(getVal(d, 'address'));
-    const count = toTitleCase(getVal(d, 'count'));
-    const phone = getVal(d, 'phone');
+    const name = toTitleCase(extractField(d, 'name', 0)) || 'নাম উল্লেখ নেই';
+    const group = extractField(d, 'group', 1).trim().toUpperCase() || 'N/A';
+    const phone = formatPhone(extractField(d, 'phone', 2));
+    const count = toTitleCase(extractField(d, 'count', 3)) || 'তথ্য নেই';
+    const addr = toTitleCase(extractField(d, 'address', 4)) || 'ঘোলা';
+
     list.innerHTML += `<div class="donor-item">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <strong style="font-size:16px"><span class="serial-badge">সিরিয়াল #${toBnNum(index + 1)}</span> 👤 ${name}</strong>
         <span class="badge">${group}</span>
       </div>
       <div style="font-size:13.5px;color:#4b5563;margin-top:6px">📍 ঠিকানা: ${addr} | 🩸 রক্তদান: ${count}</div>
-      <a href="tel:${phone}" class="call-btn">📞 কল করুন: ${phone}</a>
+      ${phone ? `<a href="tel:${phone}" class="call-btn">📞 কল করুন: ${phone}</a>` : `<span style="font-size:13px;color:#dc2626;display:block;margin-top:6px">📵 মোবাইল নম্বর দেওয়া হয়নি</span>`}
     </div>`;
   });
 }
@@ -141,7 +154,7 @@ function addDonor(e) {
     action: 'addDonor',
     name: toTitleCase(document.getElementById('d-name').value),
     group: document.getElementById('d-group').value.toUpperCase(),
-    phone: document.getElementById('d-phone').value.trim(),
+    phone: formatPhone(document.getElementById('d-phone').value),
     count: toTitleCase(document.getElementById('d-count').value),
     address: toTitleCase(document.getElementById('d-address').value)
   };
