@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>রক্তদাতা, প্রবাসী তথ্য ও নাগরিক সেবা - আমাদের ঘোলা</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hind Siliguri','Segoe UI',sans-serif;background:#f0f4f1;color:#1f2937;line-height:1.6}
+.top-bar{background:#065f46;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:4px solid #facc15}
+.top-bar h1{font-size:22px}
+.home-btn{background:#facc15;color:#111827;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px}
+.container{max-width:1150px;margin:20px auto;padding:0 15px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.tab-btn{flex:1;min-width:160px;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;background:#fff;color:#065f46;box-shadow:0 2px 6px rgba(0,0,0,0.08);transition:0.2s}
+.tab-btn.active{background:#065f46;color:#fff}
+.section-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-bottom:25px;border-top:5px solid #065f46}
+.section-card.red-border{border-top-color:#dc2626}
+.section-card.blue-border{border-top-color:#1d4ed8}
+.section-card.amber-border{border-top-color:#d97706}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:768px){.grid-2{grid-template-columns:1fr}}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;margin-bottom:10px;font-family:inherit}
+.btn{width:100%;padding:11px;border:none;border-radius:8px;font-size:15px;font-weight:700;color:#fff;cursor:pointer}
+.btn-red{background:#dc2626}.btn-blue{background:#1d4ed8}.btn-amber{background:#d97706}
+.search-box{background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:15px}
+.item-list{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.data-card{background:#f9fafb;border:1px solid #e5e7eb;border-left:5px solid #065f46;padding:12px;border-radius:8px}
+.badge{display:inline-block;padding:3px 10px;border-radius:15px;font-size:12px;font-weight:700;color:#fff}
+.call-btn{display:inline-block;background:#16a34a;color:#fff;padding:4px 12px;border-radius:6px;text-decoration:none;font-size:13px;font-weight:700;margin-top:6px}
+.counter-box{background:#064e3b;color:#fff;text-align:center;padding:12px;border-radius:10px;margin-top:20px;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>🌿 আমাদের ঘোলা — নাগরিক সেবা ও তথ্যভাণ্ডার</h1>
+  <a href="index.html" class="home-btn">🏠 মূল পাতায় ফিরে যান</a>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('blood', this)">🩸 জরুরি রক্তদাতা তালিকা</button>
+    <button class="tab-btn" onclick="showTab('probasi', this)">✈️ ঘোলার প্রবাসী তথ্যভাণ্ডার</button>
+    <button class="tab-btn" onclick="showTab('complaint', this)">📢 উন্মুক্ত অভিযোগ বোর্ড</button>
+  </div>
+
+  <!-- ১. রক্তদাতা সেকশন -->
+  <div id="tab-blood" class="section-card red-border">
+    <h2 style="color:#dc2626;margin-bottom:15px">🩸 জরুরি রক্তদাতা (Blood Donors) তালিকা ও নিবন্ধন</h2>
+    <div class="grid-2">
+      <div>
+        <h3 style="font-size:16px;margin-bottom:10px">🔍 রক্তদাতা খুঁজুন</h3>
+        <div class="search-box">
+          <select id="blood-filter" onchange="renderDonors()">
+            <option value="">সব রক্তের গ্রুপ দেখুন</option>
+            <option value="A+">A+ (এ পজিটিভ)</option>
+            <option value="A-">A- (এ নেগেটিভ)</option>
+            <option value="B+">B+ (বি পজিটিভ)</option>
+            <option value="B-">B- (বি নেগেটিভ)</option>
+            <option value="O+">O+ (ও পজিটিভ)</option>
+            <option value="O-">O- (ও নেগেটিভ)</option>
+            <option value="AB+">AB+ (এবি পজিটিভ)</option>
+            <option value="AB-">AB- (এবি নেগেটিভ)</option>
+          </select>
+          <input type="text" id="blood-search" onkeyup="renderDonors()" placeholder="নাম বা ঠিকানা লিখে খুঁজুন...">
+          <div id="blood-count" style="font-size:13px;font-weight:700;color:#dc2626">মোট রক্তদাতা: লোড হচ্ছে...</div>
+        </div>
+        <div id="donor-list" class="item-list"></div>
+      </div>
+
+      <div>
+        <h3 style="font-size:16px;margin-bottom:10px">➕ নতুন রক্তদাতা হিসেবে নাম যোগ করুন</h3>
+        <form onsubmit="submitData(event, 'addDonor')">
+          <input type="text" id="d-name" placeholder="রক্তদাতার পূর্ণ নাম *" required>
+          <select id="d-group" required>
+            <option value="">রক্তের গ্রুপ নির্বাচন করুন *</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+          </select>
+          <input type="tel" id="d-phone" placeholder="মোবাইল নম্বর (যেমন: 017...) *" required>
+          <input type="text" id="d-count" placeholder="কতবার রক্ত দিয়েছেন? (যেমন: ৩ বার)" required>
+          <input type="text" id="d-address" placeholder="পাড়া বা ঠিকানা (যেমন: মধ্যপাড়া, ঘোলা) *" required>
+          <button type="submit" class="btn btn-red">✅ রক্তদাতা তালিকায় যুক্ত করুন</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ২. প্রবাসী তথ্যভাণ্ডার সেকশন -->
+  <div id="tab-probasi" class="section-card blue-border" style="display:none">
+    <h2 style="color:#1d4ed8;margin-bottom:15px">✈️ ঘোলার প্রবাসী তথ্যভাণ্ডার (পৃথিবীর সব দেশ)</h2>
+    <div class="grid-2">
+      <div>
+        <h3 style="font-size:16px;margin-bottom:10px">🌍 দেশ বা নাম দিয়ে প্রবাসী খুঁজুন</h3>
+        <div class="search-box">
+          <input type="text" id="probasi-search" onkeyup="renderProbasi()" placeholder="দেশের নাম (বাংলা/English) বা প্রবাসীর নাম লিখুন...">
+          <div id="probasi-count" style="font-size:13px;font-weight:700;color:#1d4ed8">মোট প্রবাসী: লোড হচ্ছে...</div>
+        </div>
+        <div id="probasi-list" class="item-list"></div>
+      </div>
+
+      <div>
+        <h3 style="font-size:16px;margin-bottom:10px">➕ প্রবাসীর তথ্য যোগ করুন</h3>
+        <form onsubmit="submitData(event, 'addProbasi')">
+          <input type="text" id="p-name" placeholder="প্রবাসীর পূর্ণ নাম *" required>
+          <input type="text" id="p-father" placeholder="পিতার নাম *" required>
+          <input type="text" id="p-country" list="countries" placeholder="কোন দেশে থাকেন? (বাংলা বা English লিখুন) *" required>
+          <datalist id="countries">
+            <option value="সৌদি আরব (Saudi Arabia)"><option value="সংযুক্ত আরব আমিরাত / দুবাই (UAE)">
+            <option value="মালয়েশিয়া (Malaysia)"><option value="কাতার (Qatar)">
+            <option value="ওমান (Oman)"><option value="কুয়েত (Kuwait)">
+            <option value="বাহরাইন (Bahrain)"><option value="সিঙ্গাপুর (Singapore)">
+            <option value="ইতালি (Italy)"><option value="যুক্তরাজ্য / লন্ডন (UK)">
+            <option value="যুক্তরাষ্ট্র / আমেরিকা (USA)"><option value="কানাডা (Canada)">
+            <option value="দক্ষিণ কোরিয়া (South Korea)"><option value="জাপান (Japan)">
+            <option value="অস্ট্রেলিয়া (Australia)"><option value="পর্তুগাল (Portugal)">
+            <option value="ফ্রান্স (France)"><option value="জার্মানি (Germany)">
+            <option value="মালদ্বীপ (Maldives)"><option value="ভারত (India)">
+          </datalist>
+          <input type="tel" id="p-phone" placeholder="প্রবাসের বা পরিবারের মোবাইল নম্বর *" required>
+          <input type="text" id="p-years" placeholder="কত বছর ধরে আছেন? (যেমন: ৫ বছর)" required>
+          <input type="text" id="p-status" placeholder="কাজকর্ম কেমন চলছে? (যেমন: আলহামদুলিল্লাহ ভালো)" required>
+          <button type="submit" class="btn btn-blue">✅ প্রবাসী তালিকায় যুক্ত করুন</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ৩. উন্মুক্ত অভিযোগ বোর্ড -->
+  <div id="tab-complaint" class="section-card amber-border" style="display:none">
+    <h2 style="color:#d97706;margin-bottom:15px">📢 উন্মুক্ত অভিযোগ ও মতামত বোর্ড (সবার জন্য দৃশ্যমান)</h2>
+    <div class="grid-2">
+      <div>
+        <h3 style="font-size:16px;margin-bottom:10px">📋 প্রকাশিত অভিযোগ ও মতামতসমূহ</h3>
+        <div id="complaint-list" class="item-list"></div>
+      </div>
+
+      <div>
+        <h3 style="font-size:16px;margin-bottom:10px">✍️ আপনার মতামত বা অভিযোগ লিখুন</h3>
+        <form onsubmit="submitData(event, 'addComplaint')">
+          <input type="text" id="c-name" placeholder="আপনার নাম বা ছদ্মনাম (যেমন: সচেতন নাগরিক) *" required>
+          <select id="c-target">
+            <option value="গ্রাম উন্নয়ন ও রাস্তাঘাট">গ্রাম উন্নয়ন ও রাস্তাঘাট</option>
+            <option value="জনপ্রতিনিধিদের কার্যক্রম">জনপ্রতিনিধিদের কার্যক্রম</option>
+            <option value="সামাজিক সমস্যা ও সমাধান">সামাজিক সমস্যা ও সমাধান</option>
+            <option value="অন্যান্য মতামত">অন্যান্য মতামত</option>
+          </select>
+          <textarea id="c-msg" rows="4" placeholder="আপনার মতামত বিস্তারিত লিখুন..." required></textarea>
+          <button type="submit" class="btn btn-amber">📢 বোর্ডে প্রকাশ করুন</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="counter-box">
+    👁️ মোট ভিজিটর সংখ্যা: <strong id="visit-count">লোড হচ্ছে...</strong> | তথ্য নিয়ন্ত্রণ: <strong>আমাদের ঘোলা অ্যাডমিন প্যানেল</strong>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://google.com";
+let allData = { donors: [], probasi: [], complaints: [] };
+
+function showTab(tab, btn) {
+  document.getElementById('tab-blood').style.display = tab === 'blood' ? 'block' : 'none';
+  document.getElementById('tab-probasi').style.display = tab === 'probasi' ? 'block' : 'none';
+  document.getElementById('tab-complaint').style.display = tab === 'complaint' ? 'block' : 'none';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function loadAllData() {
+  fetch(API_URL + "?action=getAll")
+    .then(r => r.json())
+    .then(data => {
+      allData = data;
+      renderDonors();
+      renderProbasi();
+      renderComplaints();
+    });
+}
+
+function renderDonors() {
+  const grp = document.getElementById('blood-filter').value;
+  const q = document.getElementById('blood-search').value.toLowerCase();
+  const list = document.getElementById('donor-list');
+  const filtered = (allData.donors || []).filter(d => {
+    const matchGrp = !grp || d.Group === grp;
+    const matchText = !q || String(d.Name).toLowerCase().includes(q) || String(d.Address).toLowerCase().includes(q);
+    return matchGrp && matchText;
+  });
+  document.getElementById('blood-count').textContent = `পাওয়া গেছে: ${filtered.length} জন রক্তদাতা`;
+  list.innerHTML = filtered.length ? '' : '<p style="color:#6b7280">কোনো রক্তদাতার তথ্য পাওয়া যায়নি।</p>';
+  filtered.forEach(d => {
+    list.innerHTML += `<div class="data-card" style="border-left-color:#dc2626">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>👤 ${d.Name}</strong>
+        <span class="badge" style="background:#dc2626">${d.Group}</span>
+      </div>
+      <div style="font-size:13px;color:#4b5563;margin-top:4px">📍 ঠিকানা: ${d.Address} | 🩸 রক্তদান: ${d.Count}</div>
+      <a href="tel:${d.Phone}" class="call-btn">📞 কল করুন: ${d.Phone}</a>
+    </div>`;
+  });
+}
+
+function renderProbasi() {
+  const q = document.getElementById('probasi-search').value.toLowerCase();
+  const list = document.getElementById('probasi-list');
+  const filtered = (allData.probasi || []).filter(p => {
+    return !q || String(p.Country).toLowerCase().includes(q) || String(p.Name).toLowerCase().includes(q);
+  });
+  document.getElementById('probasi-count').textContent = `পাওয়া গেছে: ${filtered.length} জন প্রবাসী`;
+  list.innerHTML = filtered.length ? '' : '<p style="color:#6b7280">কোনো প্রবাসীর তথ্য পাওয়া যায়নি।</p>';
+  filtered.forEach(p => {
+    list.innerHTML += `<div class="data-card" style="border-left-color:#1d4ed8">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px">
+        <strong>✈️ ${p.Name}</strong>
+        <span class="badge" style="background:#1d4ed8">${p.Country}</span>
+      </div>
+      <div style="font-size:13px;color:#374151;margin-top:5px">
+        👨 পিতা: ${p.Father} | ⏳ প্রবাসকাল: ${p.Years}<br>
+        💼 অবস্থা: ${p.Status} | 📱 যোগাযোগ: ${p.Phone}
+      </div>
+    </div>`;
+  });
+}
+
+function renderComplaints() {
+  const list = document.getElementById('complaint-list');
+  const items = allData.complaints || [];
+  list.innerHTML = items.length ? '' : '<p style="color:#6b7280">এখনো কোনো অভিযোগ জমা পড়েনি।</p>';
+  items.forEach(c => {
+    list.innerHTML += `<div class="data-card" style="border-left-color:#d97706;background:#fffbeb">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#92400e">
+        <span>👤 ${c.Name}</span><span>${c.Target} (${c.Date || ''})</span>
+      </div>
+      <p style="font-size:13.5px;margin-top:5px">${c.Message}</p>
+    </div>`;
+  });
+}
+
+function submitData(e, action) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  const oldTxt = btn.textContent;
+  btn.textContent = "⏳ সংরক্ষণ হচ্ছে...";
+  btn.disabled = true;
+
+  let payload = { action };
+  if (action === 'addDonor') {
+    payload = { action, name: document.getElementById('d-name').value, group: document.getElementById('d-group').value, phone: document.getElementById('d-phone').value, count: document.getElementById('d-count').value, address: document.getElementById('d-address').value };
+  } else if (action === 'addProbasi') {
+    payload = { action, name: document.getElementById('p-name').value, father: document.getElementById('p-father').value, country: document.getElementById('p-country').value, phone: document.getElementById('p-phone').value, years: document.getElementById('p-years').value, status: document.getElementById('p-status').value };
+  } else if (action === 'addComplaint') {
+    payload = { action, name: document.getElementById('c-name').value, target: document.getElementById('c-target').value, message: document.getElementById('c-msg').value };
+  }
+
+  fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
+    .then(r => r.json())
+    .then(() => {
+      e.target.reset();
+      btn.textContent = oldTxt;
+      btn.disabled = false;
+      alert("✅ আপনার তথ্য সফলভাবে গুগল শিটে যুক্ত হয়েছে!");
+      loadAllData();
+    })
+    .catch(() => {
+      btn.textContent = oldTxt;
+      btn.disabled = false;
+      alert("❌ সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    });
+}
+
+// লাইভ ভিজিটর কাউন্টার
+fetch('https://counterapi.dev')
+  .then(r => r.json())
+  .then(res => { document.getElementById('visit-count').textContent = res.count || '১,২৫০+'; })
+  .catch(() => { document.getElementById('visit-count').textContent = '১,২৫০+'; });
+
+loadAllData();
+</script>
+</body>
+</html>
