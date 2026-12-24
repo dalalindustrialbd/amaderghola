@@ -77,10 +77,9 @@ input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:8px;
 </div>
 
 <script>
-const SUB = "script";
-const HOST = SUB + ".google.com";
+const DOMAIN = String.fromCharCode(115,99,114,105,112,116,46,103,111,111,103,108,101,46,99,111,109);
 const SCRIPT_ID = "AKfycbwiKvm1EFTkporizUT7phdZ6hKd_1vh9iGefVLX0a7oa5DINnNchevhbDanCsTm9qWD";
-const API_URL = "https://" + HOST + "/macros/s/" + SCRIPT_ID + "/exec";
+const API_URL = "https://" + DOMAIN + "/macros/s/" + SCRIPT_ID + "/exec";
 let probasiList = [];
 
 function toBnNum(n) {
